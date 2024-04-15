@@ -25,7 +25,6 @@ public class JPadLauncher {
     private static final Color BLUE_LOGO_BG = new Color(0, 124, 195);
     private static final String ERR_URL = TimeStored.getContactUrl("qStudio Error Report");
     public static final ErrorReporter ERR_REPORTER = new ErrorReporter(ERR_URL, "tech@timestored.com", "JPad Bug Report 1.07", 720);
-    private static final int MINS_BETWEEN = 720;
     private static JPadFrame appFrame;
     private static OpenDocumentsModel openDocumentsModel;
 
@@ -86,7 +85,6 @@ public class JPadLauncher {
 
         appFrame = new JPadFrame(openDocumentsModel, jEngine);
         appFrame.setExtendedState(6);
-        appFrame.setVisible(true);
         appFrame.setSize(new Dimension(900, 650));
         Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
         double width = screenSize.getWidth();
@@ -101,6 +99,7 @@ public class JPadLauncher {
         handleArgs(Arrays.asList(args));
 
         LOG.info("Finished JPadLauncher  launch()");
+        appFrame.setVisible(true);
     }
 
     private static void handleArgs(List<String> args) {

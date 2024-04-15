@@ -17,6 +17,7 @@ import org.fife.ui.rtextarea.RTextScrollPane;
 
 import javax.swing.JPanel;
 import javax.swing.JTextArea;
+import javax.swing.ToolTipManager;
 import javax.swing.event.HyperlinkEvent;
 import javax.swing.event.HyperlinkListener;
 import javax.swing.text.BadLocationException;
@@ -78,7 +79,7 @@ class MyEditor {
             else
                 jls.getJarManager().addClassFileSource(new JDK9ClasspathLibraryInfo());
             lsf.register(this.rTextArea);
-            //ToolTipManager.sharedInstance().registerComponent(this.rTextArea);
+            ToolTipManager.sharedInstance().registerComponent(this.rTextArea);
         } catch (IOException e) {
             log.severe(String.valueOf(e));
         }

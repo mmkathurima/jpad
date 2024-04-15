@@ -1,12 +1,13 @@
 package io.jpad;
 
-import com.google.common.io.Files;
 import org.junit.Assert;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Arrays;
 
 public class JPadParamsTest {
@@ -14,7 +15,7 @@ public class JPadParamsTest {
 
     @BeforeClass
     public static void makeEmptyFile() throws IOException {
-        File tempFile = new File(Files.createTempDir(), "testParse.jpad");
+        File tempFile = Path.of(Files.createTempDirectory(null).toUri()).resolve("testParse.jpad").toFile();
         tempFile.createNewFile();
         FILE_PATH = tempFile.getAbsolutePath();
     }

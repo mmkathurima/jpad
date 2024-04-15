@@ -90,6 +90,7 @@ public class JDK9ClasspathLibraryInfo extends LibraryInfo {
         }
     }
 
+    @Override
     public int compareTo(@NotNull LibraryInfo o) {
         if (o == this)
             return 0;
