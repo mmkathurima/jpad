@@ -8,6 +8,9 @@ import com.timestored.theme.Theme;
 import org.fife.rsta.ac.LanguageSupport;
 import org.fife.rsta.ac.LanguageSupportFactory;
 import org.fife.rsta.ac.java.JavaLanguageSupport;
+import org.fife.rsta.ac.java.buildpath.JarLibraryInfo;
+import org.fife.rsta.ac.java.buildpath.LibraryInfo;
+import org.fife.rsta.ac.java.buildpath.ZipSourceLocation;
 import org.fife.ui.rsyntaxtextarea.ErrorStrip;
 import org.fife.ui.rsyntaxtextarea.RSyntaxTextArea;
 import org.fife.ui.rsyntaxtextarea.SyntaxConstants;
@@ -23,6 +26,8 @@ import javax.swing.event.HyperlinkListener;
 import javax.swing.text.BadLocationException;
 import java.awt.BorderLayout;
 import java.awt.Color;
+import java.io.File;
+import java.io.FileFilter;
 import java.io.IOException;
 import java.util.List;
 import java.util.logging.Logger;
@@ -76,13 +81,69 @@ class MyEditor {
         try {
             if (this.getVersion() <= 8)
                 jls.getJarManager().addCurrentJreClassFileSource();
-            else
-                jls.getJarManager().addClassFileSource(new JDK9ClasspathLibraryInfo());
+            else {
+                String javaHome = System.getProperty("java.home");
+                jls.getJarManager().addClassFileSource(this.getJreJarInfo(new File(javaHome)));
+            }
             lsf.register(this.rTextArea);
             ToolTipManager.sharedInstance().registerComponent(this.rTextArea);
         } catch (IOException e) {
             log.severe(String.valueOf(e));
         }
+    }
+
+    private LibraryInfo getJreJarInfo(File jreHome) {
+        // Check if the Jre is made of modules
+        File mods = new File(jreHome, "jmods");
+        if (mods.isDirectory()) {
+            File[] files = mods.listFiles(new FileFilter() {
+                @Override
+                public boolean accept(File pathname) {
+                    if (pathname.isFile()) {
+                        String name = pathname.getName();
+                        return name.endsWith(".jmod") && (name.startsWith("java.") || name.startsWith("jdk."));
+                    }
+                    return false;
+                }
+            });
+
+            LibraryInfo info = new JDK9ClasspathLibraryInfo(files);
+            File sourceZip = new File(jreHome, "lib" + File.separator + "src.zip");
+            if (sourceZip.isFile()) { // Make sure our last guess actually exists
+                info.setSourceLocation(new ZipSourceLocation(sourceZip));
+            }
+            return info;
+        }
+
+        LibraryInfo info = null;
+
+        File mainJar = new File(jreHome, "lib/rt.jar"); // Sun JRE's
+        File sourceZip;
+
+        if (mainJar.isFile()) { // Sun JRE's
+            sourceZip = new File(jreHome, "src.zip");
+            if (!sourceZip.isFile()) {
+                // Might be a JRE inside a JDK
+                sourceZip = new File(jreHome, "../src.zip");
+            }
+        } else { // Might be OS X
+            mainJar = new File(jreHome, "../Classes/classes.jar");
+            // ${java.home}/src.jar is the common location on OS X.
+            sourceZip = new File(jreHome, "src.jar");
+        }
+
+        if (mainJar.isFile()) {
+            info = new JarLibraryInfo(mainJar);
+            if (sourceZip.isFile()) { // Make sure our last guess actually exists
+                info.setSourceLocation(new ZipSourceLocation(sourceZip));
+            }
+        } else {
+            System.err.println("[ERROR]: Cannot locate JRE jar in " +
+                    jreHome.getAbsolutePath());
+            mainJar = null;
+        }
+
+        return info;
     }
 
     public static MyEditor getEditorComponent(Document document) {
