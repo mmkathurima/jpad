@@ -1,24 +1,23 @@
 package com.timestored.misc;
 
-import com.google.common.base.CharMatcher;
-import com.google.common.base.Joiner;
-import com.google.common.base.Splitter;
-
+import java.util.ArrayList;
 import java.util.Iterator;
+import java.util.List;
+import java.util.function.Predicate;
 
 public final class TextWrapper {
     private final WrapStrategy strategy;
-    private final CharMatcher delimiter;
+    private final Predicate<Character> delimiter;
     private final int width;
 
-    TextWrapper(WrapStrategy strategy, CharMatcher delimiter, int width) {
+    TextWrapper(WrapStrategy strategy, Predicate<Character> delimiter, int width) {
         this.strategy = strategy;
         this.delimiter = delimiter;
         this.width = width;
     }
 
     public static TextWrapper forWidth(int i) {
-        return new TextWrapper(Strategy.SOFT, CharMatcher.whitespace(), i);
+        return new TextWrapper(Strategy.SOFT, Character::isWhitespace, i);
     }
 
     public TextWrapper hard() {
@@ -26,17 +25,53 @@ public final class TextWrapper {
     }
 
     public TextWrapper respectExistingBreaks() {
-        return new TextWrapper(this.strategy, CharMatcher.anyOf(" \t"), this.width);
+        return new TextWrapper(this.strategy, c -> c == ' ' || c == '\t', this.width);
     }
 
     public String wrap(String text) {
-        return this.strategy.wrap(Splitter.on(this.delimiter).split(text), this.width);
+        return this.strategy.wrap(split(text, this.delimiter), this.width);
+    }
+
+    /**
+     * Equivalent to Guava's Splitter.on(delimiter).split(text).
+     * Splits on every matching character and retains empty tokens, exactly like Guava.
+     */
+    private static List<String> split(String text, Predicate<Character> delimiter) {
+        List<String> result = new ArrayList<>();
+        StringBuilder current = new StringBuilder();
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            if (delimiter.test(c)) {
+                result.add(current.toString());
+                current.setLength(0);
+            } else {
+                current.append(c);
+            }
+        }
+        result.add(current.toString());
+        return result;
+    }
+
+    /**
+     * Equivalent to Guava's Splitter.fixedLength(width).split(text).
+     * Chunks the string into slices of at most `width` characters.
+     */
+    private static List<String> splitFixedLength(String text, int width) {
+        if (width <= 0) {
+            throw new IllegalArgumentException("width must be positive: " + width);
+        }
+        List<String> result = new ArrayList<>();
+        for (int i = 0; i < text.length(); i += width) {
+            result.add(text.substring(i, Math.min(i + width, text.length())));
+        }
+        return result;
     }
 
     enum Strategy implements WrapStrategy {
         HARD {
             public String wrap(Iterable<String> words, int width) {
-                return Joiner.on('\n').join(Splitter.fixedLength(width).split(Joiner.on(' ').join(words)));
+                // Joiner.on('\n').join(Splitter.fixedLength(width).split(Joiner.on(' ').join(words)))
+                return String.join("\n", splitFixedLength(String.join(" ", words), width));
             }
         },
 
@@ -70,9 +105,3 @@ public final class TextWrapper {
         String wrap(Iterable<String> param1Iterable, int param1Int);
     }
 }
-
-
-/* Location:              C:\Users\Admin\Downloads\jpad\jpad.jar!\com\timestored\misc\TextWrapper.class
- * Java compiler version: 6 (50.0)
- * JD-Core Version:       1.1.3
- */

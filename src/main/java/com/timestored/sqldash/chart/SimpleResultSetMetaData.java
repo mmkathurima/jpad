@@ -1,6 +1,8 @@
 package com.timestored.sqldash.chart;
 
-import com.google.common.base.Preconditions;
+import org.apache.commons.lang3.Validate;
+
+import java.util.Objects;
 
 import java.sql.ResultSetMetaData;
 
@@ -10,9 +12,9 @@ class SimpleResultSetMetaData
     private final int[] colTypes;
 
     public SimpleResultSetMetaData(String[] colNames, int[] colTypes) {
-        this.colNames = Preconditions.checkNotNull(colNames);
-        this.colTypes = Preconditions.checkNotNull(colTypes);
-        Preconditions.checkArgument((colNames.length == colTypes.length), "length of names and types match");
+        this.colNames = Objects.requireNonNull(colNames);
+        this.colTypes = Objects.requireNonNull(colTypes);
+        Validate.isTrue(colNames.length == colTypes.length, "length of names and types match");
     }
 
     public int getColumnCount() {

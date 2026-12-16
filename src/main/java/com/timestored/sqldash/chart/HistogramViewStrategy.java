@@ -1,7 +1,7 @@
 package com.timestored.sqldash.chart;
 
-import com.google.common.base.Preconditions;
-import com.google.common.collect.ImmutableList;
+import java.util.Collections;
+import java.util.Objects;
 import com.timestored.connections.JdbcTypes;
 import com.timestored.sqldash.theme.DBIcons;
 import com.timestored.theme.Icon;
@@ -43,7 +43,7 @@ public enum HistogramViewStrategy
         ResultSet resultSet = new SimpleResultSet(colNames, colValues);
 
         TestCase testCase = new TestCase(name, resultSet, "([] Returns:cos 0.0015*til 500; Losses:cos 0.002*til 500)");
-        return ImmutableList.of(new ExampleView(name, description, testCase));
+        return Collections.singletonList(new ExampleView(name, description, testCase));
     }
 
     public String getFormatExplainationHtml() {
@@ -71,7 +71,7 @@ public enum HistogramViewStrategy
         private final ChartPanel chartPanel;
 
         public HistogramUpdateableView(ChartTheme theme) {
-            Preconditions.checkNotNull(theme);
+            Objects.requireNonNull(theme);
             JFreeChart chart = ChartFactory.createHistogram("", null, "Frequency", null, PlotOrientation.VERTICAL, true, true, false);
 
             chart.getXYPlot().getRenderer().setDefaultToolTipGenerator(Tooltip.getXYNumbersGenerator());

@@ -1,7 +1,5 @@
 package com.timestored.sqldash.forms;
 
-import com.google.common.collect.BiMap;
-import com.google.common.collect.HashBiMap;
 import com.thoughtworks.xstream.annotations.XStreamAlias;
 import com.thoughtworks.xstream.annotations.XStreamAsAttribute;
 import com.timestored.sqldash.model.DesktopModel;
@@ -9,11 +7,13 @@ import com.timestored.sqldash.model.Queryable;
 import com.timestored.sqldash.model.Widget;
 import com.timestored.sqldash.model.WidgetDTO;
 
+import java.util.HashMap;
 import java.util.Iterator;
+import java.util.Map;
 
 @XStreamAlias("listinput")
 public class ListSelectionWidgetDTO implements WidgetDTO {
-    static BiMap<String, ListSelectionWidget.SELECTOR_TYPE> enumMap = HashBiMap.create();
+    static Map<String, ListSelectionWidget.SELECTOR_TYPE> enumMap = new HashMap<>();
 
     static {
         enumMap.put("checkbox", ListSelectionWidget.SELECTOR_TYPE.CHECKBOX);
@@ -61,7 +61,12 @@ public class ListSelectionWidgetDTO implements WidgetDTO {
         this.tooltip = listWidget.getTooltip();
         this.hardcodedOptionsCsv = listWidget.getHardcodedOptionsCsv();
 
-        this.selectorType = enumMap.inverse().get(listWidget.getSelectorType());
+        this.selectorType = enumMap.entrySet()
+                .stream()
+                .filter(lw -> lw.getValue().equals(listWidget.getSelectorType()))
+                .findFirst()
+                .map(Map.Entry::getKey)
+                .orElse(null);
     }
 
     public Widget newInstance(DesktopModel desktopModel) {

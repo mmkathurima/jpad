@@ -1,14 +1,13 @@
 package io.jpad.resultset;
 
-import com.google.common.collect.Maps;
-
 import java.sql.ResultSetMetaData;
+import java.util.HashMap;
 import java.util.Map;
 
 class SimpleCollectionResultSet<T>
         extends CollectionResultSet<T>
         implements KeyedResultSet {
-    private static final Map<Class<?>, Integer> simpleToSqlType = Maps.newHashMap();
+    private static final Map<Class<?>, Integer> simpleToSqlType = new HashMap<>();
 
     static {
 

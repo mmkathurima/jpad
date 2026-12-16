@@ -1,7 +1,8 @@
 package com.timestored.docs;
 
-import com.google.common.base.MoreObjects;
-import com.google.common.base.Preconditions;
+import org.apache.commons.lang3.Validate;
+import org.apache.commons.lang3.builder.ToStringBuilder;
+import java.util.Objects;
 import com.timestored.misc.IOUtils;
 import com.timestored.theme.Icon;
 import com.timestored.theme.Theme;
@@ -33,7 +34,7 @@ public class Document {
     }
 
     public Document(File file) throws IOException {
-        this.file = Preconditions.checkNotNull(file);
+        this.file = Objects.requireNonNull(file);
         this.content = IOUtils.toString(file, StandardCharsets.UTF_8).replace("\r", "");
         this.savedContent = this.content;
         this.title = file.getName();
@@ -64,7 +65,7 @@ public class Document {
     }
 
     public String toString() {
-        return MoreObjects.toStringHelper(this).add("title", this.title).add("file", this.file).add("selectionStart", this.selectionStart).add("selectionEnd", this.selectionEnd).add("unsavedChanges", this.hasUnsavedChanges()).toString();
+        return new ToStringBuilder(this).append("title", this.title).append("file", this.file).append("selectionStart", this.selectionStart).append("selectionEnd", this.selectionEnd).append("unsavedChanges", this.hasUnsavedChanges()).toString();
     }
 
     public boolean isQKfileSuffix() {
@@ -179,9 +180,9 @@ public class Document {
     }
 
     public void setSelection(int selectionStart, int selectionEnd, int caretPosition) {
-        Preconditions.checkArgument((selectionStart >= 0 && selectionEnd >= selectionStart));
+        Validate.isTrue(selectionStart >= 0 && selectionEnd >= selectionStart);
 
-        Preconditions.checkArgument((selectionEnd <= this.content.length()));
+        Validate.isTrue(selectionEnd <= this.content.length());
 
         this.selectionStart = selectionStart;
         this.selectionEnd = selectionEnd;
@@ -196,7 +197,7 @@ public class Document {
     }
 
     public void setCaratPosition(int caratPosition) {
-        Preconditions.checkArgument((caratPosition <= this.content.length()));
+        Validate.isTrue(caratPosition <= this.content.length());
         this.caretPosition = caratPosition;
         LOG.finest("caratPosition = " + caratPosition);
         this.notifyListenersCaratMoved();

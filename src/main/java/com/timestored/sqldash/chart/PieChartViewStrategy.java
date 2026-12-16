@@ -1,8 +1,6 @@
 package com.timestored.sqldash.chart;
 
-import com.google.common.base.Joiner;
-import com.google.common.base.Preconditions;
-import com.google.common.collect.ImmutableList;
+import java.util.Objects;
 import com.timestored.connections.JdbcTypes;
 import com.timestored.sqldash.theme.DBIcons;
 import com.timestored.theme.Icon;
@@ -35,7 +33,7 @@ public enum PieChartViewStrategy
     }
 
     public UpdateableView getView(ChartTheme theme) {
-        Preconditions.checkNotNull(theme);
+        Objects.requireNonNull(theme);
 
         return new HardRefreshUpdateableView(new HardRefreshUpdateableView.ViewGetter() {
 
@@ -88,11 +86,11 @@ public enum PieChartViewStrategy
     }
 
     public String getFormatExplainationHtml() {
-        return "<ol><li>" + Joiner.on("</li><li>").join(FORMATA) + "</li></ol>";
+        return "<ol><li>" + String.join("</li><li>", FORMATA) + "</li></ol>";
     }
 
     public String getFormatExplaination() {
-        return Joiner.on("\r\n").join(FORMATA);
+        return String.join("\r\n", FORMATA);
     }
 
     public List<ExampleView> getExamples() {
@@ -104,7 +102,7 @@ public enum PieChartViewStrategy
         description = "A single numerical columns gives a single pie chart for that column.";
         ExampleView SinglePieNQ = new ExampleView(name, description, ExampleTestCases.COUNTRY_STATS_GDP_ONLY);
 
-        return ImmutableList.of(SinglePieNQ, MultiPieNQ);
+        return List.of(SinglePieNQ, MultiPieNQ);
     }
 
     public String getQueryEg(JdbcTypes jdbcType) {

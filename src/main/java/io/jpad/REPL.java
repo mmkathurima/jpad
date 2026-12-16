@@ -1,6 +1,5 @@
 package io.jpad;
 
-import com.google.common.collect.Lists;
 import io.jpad.model.JEngine;
 import io.jpad.model.RunConfig;
 import io.jpad.model.RunResult;
@@ -10,7 +9,7 @@ import java.util.Scanner;
 
 class REPL {
     private static final String PROMPT = "j>";
-    private final ArrayList<String> history = Lists.newArrayList();
+    private final ArrayList<String> history = new ArrayList<>();
     private final JEngine jEngine = new JEngine();
     private boolean debugMode;
 

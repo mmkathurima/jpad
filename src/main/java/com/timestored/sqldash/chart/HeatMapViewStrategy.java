@@ -1,9 +1,5 @@
 package com.timestored.sqldash.chart;
 
-import com.google.common.base.Joiner;
-import com.google.common.base.Preconditions;
-import com.google.common.collect.ImmutableList;
-import com.google.common.collect.Lists;
 import com.timestored.connections.JdbcTypes;
 import com.timestored.sqldash.theme.DBIcons;
 import com.timestored.theme.Icon;
@@ -13,13 +9,14 @@ import net.sf.jtreemap.swing.TreeMapNodeBuilder;
 import net.sf.jtreemap.swing.ValuePercent;
 import net.sf.jtreemap.swing.provider.RedGreenColorProvider;
 import net.sf.jtreemap.swing.provider.ZoomPopupMenu;
+import org.apache.commons.lang3.Validate;
+import org.junit.Assert;
 
-import javax.swing.BorderFactory;
-import java.awt.Component;
+import javax.swing.*;
+import java.awt.*;
 import java.sql.ResultSet;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 public enum HeatMapViewStrategy
         implements ViewStrategy {
@@ -32,14 +29,14 @@ public enum HeatMapViewStrategy
     }
 
     private static TreeMapNode buildStringColTree(List<ChartResultSet.StringyCol> stringCols, double[] weights, double[] values) {
-        Preconditions.checkArgument((stringCols.size() > 0));
+        Validate.isTrue((!stringCols.isEmpty()));
         TreeMapNodeBuilder builder = new TreeMapNodeBuilder();
         TreeMapNode rootNode = builder.buildBranch("Root", null);
 
         int levels = stringCols.size() - 1;
 
         if (levels >= 0) {
-            List<Map<String, TreeMapNode>> levelMaps = Lists.newArrayListWithCapacity(levels);
+            List<Map<String, TreeMapNode>> levelMaps = new ArrayList<>(levels);
             for (int l = 0; l < levels; l++) {
                 levelMaps.add(new HashMap<>());
             }
@@ -89,16 +86,16 @@ public enum HeatMapViewStrategy
     }
 
     private TreeMapNode createTreeMapDataset(ChartResultSet colResultSet) throws ChartFormatException {
-        ImmutableList<ChartResultSet.StringyCol> immutableList = ImmutableList.of();
+        List<ChartResultSet.StringyCol> immutableList = Collections.emptyList();
         List<ChartResultSet.NumericCol> numColumns = colResultSet.getNumericColumns();
 
-        if (numColumns.size() < 1) {
+        if (numColumns.isEmpty()) {
             throw new ChartFormatException("There must be atleast one number column.");
         }
 
         List<ChartResultSet.StringyCol> stringCols = colResultSet.getStringyColumns();
-        if (stringCols.size() == 0) {
-            immutableList = ImmutableList.of(colResultSet.getRowLabels());
+        if (stringCols.isEmpty()) {
+            immutableList = Collections.singletonList(colResultSet.getRowLabels());
         }
 
         double[] weights = numColumns.get(0).getDoubles();
@@ -115,17 +112,17 @@ public enum HeatMapViewStrategy
     }
 
     public String getFormatExplainationHtml() {
-        return "A HeatMap works best with 1+ string columns.<ol><li>" + Joiner.on("</li><li>").join(FORMATA) + "</li></ol>";
+        return "A HeatMap works best with 1+ string columns.<ol><li>" + String.join("</li><li>", FORMATA) + "</li></ol>";
     }
 
     public String getFormatExplaination() {
-        return "A HeatMap works best with 1+ string columns.\r\n" + Joiner.on("\r\n").join(FORMATA);
+        return "A HeatMap works best with 1+ string columns.\r\n" + String.join("\r\n", FORMATA);
     }
 
     public List<ExampleView> getExamples() {
         ExampleView ev = new ExampleView("Country GDP's", "The continent column is a top-level branch, the country column becomes leafs.The first two columns are GDP and GDP per Capita which become the size and color of the leafs respectively.", ExampleTestCases.COUNTRY_STATS);
 
-        return ImmutableList.of(ev);
+        return Collections.singletonList(ev);
     }
 
     public String getQueryEg(JdbcTypes jdbcType) {

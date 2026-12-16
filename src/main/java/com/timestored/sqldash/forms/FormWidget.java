@@ -1,8 +1,9 @@
 package com.timestored.sqldash.forms;
 
-import com.google.common.base.Preconditions;
+import java.util.Objects;
 import com.timestored.sqldash.model.*;
 import com.timestored.theme.Theme;
+import org.apache.commons.lang3.Validate;
 
 import javax.swing.*;
 import java.awt.BorderLayout;
@@ -197,7 +198,7 @@ public class FormWidget
     }
 
     public void setSelectedWidget(Widget selectedWidget) {
-        Preconditions.checkArgument((selectedWidget == null || this.ws.contains(selectedWidget)));
+        Validate.isTrue(selectedWidget == null || this.ws.contains(selectedWidget));
         if (selectedWidget != this.selectedWidget) {
             this.selectedWidget = selectedWidget;
             this.configChanged();

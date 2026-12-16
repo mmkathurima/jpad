@@ -1,6 +1,6 @@
 package com.timestored.misc;
 
-import com.google.common.collect.Lists;
+import java.util.ArrayList;
 
 import java.beans.ConstructorProperties;
 import java.io.File;
@@ -74,7 +74,7 @@ public class DynamicClassLoader {
 
         @ConstructorProperties({"interfaceWanted", "stopAtFirstMatch"})
         public InstanceFinderVisitor(Class<T> interfaceWanted, boolean stopAtFirstMatch) {
-            this.instances = Lists.newArrayList();
+            this.instances = new ArrayList<>();
             this.interfaceWanted = interfaceWanted;
             this.stopAtFirstMatch = stopAtFirstMatch;
         }

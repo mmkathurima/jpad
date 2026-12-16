@@ -1,79 +1,85 @@
 package com.timestored.misc;
 
-import com.google.common.io.CharStreams;
-import com.google.common.io.Files;
-
 import java.io.*;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 public class IOUtils {
-    public static String toString(File file, Charset charset, int bytes) throws IOException {
-        int bytesToRead = (bytes != -1) ? bytes : (int) file.length();
-        byte[] buffer = new byte[bytesToRead];
-        BufferedInputStream f = new BufferedInputStream(new FileInputStream(file));
-        f.read(buffer);
-        f.close();
-        return new String(buffer, charset);
-    }
-
     public static String toString(File file, Charset charset) throws IOException {
-        return toString(file, charset, -1);
+        try (FileInputStream fis = new FileInputStream(file);
+             BufferedInputStream bis = new BufferedInputStream(fis);
+             ByteArrayOutputStream baos = new ByteArrayOutputStream();
+             BufferedOutputStream bos = new BufferedOutputStream(baos)) {
+            for (int read; (read = bis.read()) != -1;)
+                bos.write(read);
+            bos.flush();
+            return baos.toString(charset);
+        }
     }
 
     public static String toString(File file) throws IOException {
-        return toString(file, StandardCharsets.UTF_8, -1);
+        return toString(file, StandardCharsets.UTF_8);
     }
 
-    public static String toString(Class c, String resourceName) throws IOException {
-        InputStream is = c.getResourceAsStream(resourceName);
-        return CharStreams.toString(new InputStreamReader(is));
+    public static String toString(Class<?> c, String resourceName) throws IOException {
+        try (InputStream is = c.getResourceAsStream(resourceName);
+             InputStreamReader reader = new InputStreamReader(is);
+             BufferedReader br = new BufferedReader(reader)) {
+            return br.lines().collect(Collectors.joining());
+        }
     }
 
     public static void writeStringToFile(String s, File file) throws IOException {
-        PrintWriter pw = new PrintWriter(file, StandardCharsets.UTF_8);
-        pw.print(s);
-        pw.close();
+        try (StringReader stringReader = new StringReader(s);
+             BufferedReader br = new BufferedReader(stringReader);
+             FileWriter writer = new FileWriter(file);
+             BufferedWriter bw = new BufferedWriter(writer)) {
+            for (String line = br.readLine(); line != null; line = br.readLine())
+                bw.write(line + "\r\n");
+        }
     }
 
     public static String toString(Throwable e) {
-        ByteArrayOutputStream bos = new ByteArrayOutputStream();
-        e.printStackTrace(new PrintStream(bos));
-        return bos.toString();
+        try (StringWriter sw = new StringWriter();
+             BufferedWriter bw = new BufferedWriter(sw);
+             PrintWriter pw = new PrintWriter(bw)) {
+            e.printStackTrace(pw);
+            return sw.toString();
+        } catch (IOException ex) {
+            throw new RuntimeException(ex);
+        }
     }
 
     public static File createTempCopy(String filename, InputStream is) throws IOException {
-        File tempf = Files.createTempDir();
-        File f = new File(tempf, filename);
-        byte[] buffer = new byte[is.available()];
-        is.read(buffer);
-        Files.write(buffer, f);
-        return f;
+        Path tempf = Files.createTempDirectory("jpad-");
+        File file = tempf.resolve(filename).toFile();
+        try (is; BufferedInputStream istream = new BufferedInputStream(is);
+             FileOutputStream fos = new FileOutputStream(file);
+             BufferedOutputStream ostream = new BufferedOutputStream(fos)) {
+            for (int data; (data = istream.read()) != -1; )
+                ostream.write(data);
+            ostream.flush();
+        }
+        return file;
     }
 
     public static boolean containsMoreThanMaxFiles(File file, int maxFiles) {
-        return (countFiles(file, maxFiles, 0) > maxFiles);
+        return (countFiles(file, maxFiles) > maxFiles);
     }
 
-    private static int countFiles(File file, int maxFiles, int currentCount) {
-        int i = currentCount;
-
-        String[] fileNames = file.list();
-        i += fileNames.length;
-        if (i > maxFiles) {
-            return i;
-        }
-        for (String fn : fileNames) {
-            File f = new File(file, fn);
-            if (f.isDirectory()) {
-                i = countFiles(f, maxFiles, i);
-                if (i > maxFiles) {
-                    return i;
-                }
-            }
+    private static long countFiles(File file, int maxFiles) {
+        try (Stream<Path> pathStream = Files.walk(file.toPath())) {
+            return pathStream.skip(1L)
+                    .limit(maxFiles + 1L)
+                    .count();
+        } catch (IOException e) {
+            throw new RuntimeException(e);
         }
 
-        return i;
     }
 }
 

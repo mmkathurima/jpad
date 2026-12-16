@@ -1,6 +1,6 @@
 package io.jpad.model;
 
-import com.google.common.collect.Lists;
+import java.util.ArrayList;
 
 import javax.swing.Action;
 import javax.swing.ImageIcon;
@@ -15,7 +15,7 @@ public abstract class PanelResultRenderer
     private static final long serialVersionUID = 1L;
     private final String tabName;
     private final ImageIcon imageIcon;
-    private final List<Action> actions = Lists.newArrayList();
+    private final List<Action> actions = new ArrayList<>();
 
     public PanelResultRenderer(String tabName, ImageIcon imageIcon, Action... actions) {
 

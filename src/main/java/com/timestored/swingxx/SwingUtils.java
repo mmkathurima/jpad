@@ -1,6 +1,6 @@
 package com.timestored.swingxx;
 
-import com.google.common.base.Preconditions;
+import java.util.Objects;
 import com.timestored.StringUtils;
 import com.timestored.messages.Msg;
 import com.timestored.misc.IOUtils;
@@ -193,7 +193,7 @@ public class SwingUtils {
     }
 
     public static File askUserAndSave(String filetypeExtension, File file, String content) {
-        Preconditions.checkNotNull(content);
+        Objects.requireNonNull(content);
         File f = askUserSaveLocation(filetypeExtension, file);
         if (f != null) {
             try {

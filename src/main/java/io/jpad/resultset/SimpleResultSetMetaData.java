@@ -1,9 +1,9 @@
 package io.jpad.resultset;
 
-import com.google.common.base.Preconditions;
-import com.google.common.collect.Lists;
+import org.apache.commons.lang3.Validate;
 
 import java.sql.ResultSetMetaData;
+import java.util.Collections;
 import java.util.List;
 
 class SimpleResultSetMetaData
@@ -13,14 +13,11 @@ class SimpleResultSetMetaData
 
     public SimpleResultSetMetaData(String colName, int colType) {
 
-        this(Lists.newArrayList(colName), Lists.newArrayList(colType));
+        this(Collections.singletonList(colName), Collections.singletonList(colType));
     }
 
     public SimpleResultSetMetaData(List<String> colNames, List<Integer> colTypes) {
-
-        Preconditions.checkArgument((colNames.size() >= 0));
-
-        Preconditions.checkArgument((colNames.size() == colTypes.size()));
+        Validate.isTrue(colNames.size() == colTypes.size());
 
         this.colNames = colNames;
 

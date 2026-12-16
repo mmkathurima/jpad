@@ -1,6 +1,5 @@
 package com.timestored.misc;
 
-import com.google.common.base.Joiner;
 import com.timestored.TimeStored;
 import com.timestored.theme.Theme;
 
@@ -67,11 +66,11 @@ public class HtmlUtils {
     }
 
     public static String toList(List<String> items) {
-        return "<ul><li>" + Joiner.on("</li><li>").join(items) + "</li></ul>";
+        return "<ul><li>" + String.join("</li><li>", items) + "</li></ul>";
     }
 
     public static String toList(String... items) {
-        return "<ul><li>" + Joiner.on("</li><li>").join(items) + "</li></ul>";
+        return "<ul><li>" + String.join("</li><li>", items) + "</li></ul>";
     }
 
     public static String toList(Map<String, String> smap, boolean hideEmpty) {

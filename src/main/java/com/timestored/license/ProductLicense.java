@@ -1,14 +1,16 @@
 package com.timestored.license;
 
-import com.google.common.base.MoreObjects;
-import com.google.common.base.Objects;
-import com.google.common.base.Preconditions;
 import com.thoughtworks.xstream.annotations.XStreamAlias;
 import com.thoughtworks.xstream.annotations.XStreamAsAttribute;
+import org.apache.commons.lang3.Validate;
+import org.apache.commons.lang3.builder.EqualsBuilder;
+import org.apache.commons.lang3.builder.HashCodeBuilder;
+import org.apache.commons.lang3.builder.ToStringBuilder;
 
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Objects;
 
 @XStreamAlias("product")
 class ProductLicense {
@@ -22,9 +24,9 @@ class ProductLicense {
     private final List<FeatureLicense> featureLicenses = new ArrayList<>();
 
     ProductLicense(String title, Date endDate, Date startDate) {
-        this.title = Preconditions.checkNotNull(title);
+        this.title = Objects.requireNonNull(title);
         if (endDate != null && startDate != null) {
-            Preconditions.checkArgument(endDate.after(startDate));
+            Validate.isTrue(endDate.after(startDate));
         }
         this.startDate = startDate;
         this.endDate = endDate;
@@ -71,20 +73,15 @@ class ProductLicense {
     }
 
     public String toString() {
-        return MoreObjects.toStringHelper(this).add("title", this.title).add("startDate", this.startDate).add("endDate", this.endDate).add("featureLicenses", this.featureLicenses).toString();
+        return ToStringBuilder.reflectionToString(this);
     }
 
     public int hashCode() {
-        return Objects.hashCode(this.title, this.startDate, this.endDate, this.featureLicenses);
+        return HashCodeBuilder.reflectionHashCode(this);
     }
 
     public boolean equals(Object object) {
-        if (object instanceof ProductLicense) {
-            ProductLicense that = (ProductLicense) object;
-            return (Objects.equal(this.title, that.title) && Objects.equal(this.startDate, that.startDate) && Objects.equal(this.endDate, that.endDate) && Objects.equal(this.featureLicenses, that.featureLicenses));
-        }
-
-        return false;
+        return EqualsBuilder.reflectionEquals(this, object);
     }
 
     public Date getStartDate() {

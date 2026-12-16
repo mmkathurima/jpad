@@ -1,6 +1,6 @@
 package io.jpad;
 
-import com.google.common.collect.Lists;
+import java.util.ArrayList;
 import com.timestored.docs.*;
 import com.timestored.swingxx.TabbedPaneRightClickBlocker;
 
@@ -27,7 +27,7 @@ class DocumentTabbedPane
     private final OpenDocumentsModel openDocumentsModel;
     private final DocumentActions documentActions;
     private final JFrame parentFrame;
-    private final List<MyEditor> displayedEditors = Lists.newArrayList();
+    private final List<MyEditor> displayedEditors = new ArrayList<>();
 
     private boolean iAmChangingSelection;
 

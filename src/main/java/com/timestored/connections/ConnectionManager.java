@@ -1,9 +1,7 @@
 package com.timestored.connections;
 
-import com.google.common.base.MoreObjects;
-import com.google.common.base.Preconditions;
-import com.google.common.collect.Lists;
-import com.google.common.collect.Sets;
+import java.util.Objects;
+import java.util.ArrayList;
 import com.thoughtworks.xstream.XStream;
 import com.thoughtworks.xstream.io.xml.StaxDriver;
 import com.timestored.StringUtils;
@@ -12,12 +10,15 @@ import com.timestored.kdb.KdbConnection;
 import com.timestored.plugins.ConnectionDetails;
 import com.timestored.plugins.DatabaseAuthenticationService;
 import net.jcip.annotations.ThreadSafe;
-import org.apache.commons.dbcp.DriverManagerConnectionFactory;
-import org.apache.commons.dbcp.PoolableConnectionFactory;
-import org.apache.commons.pool.ObjectPool;
-import org.apache.commons.pool.impl.GenericObjectPool;
+import org.apache.commons.dbcp2.DriverManagerConnectionFactory;
+import org.apache.commons.dbcp2.PoolableConnection;
+import org.apache.commons.dbcp2.PoolableConnectionFactory;
+import org.apache.commons.lang3.builder.ToStringBuilder;
+import org.apache.commons.pool2.ObjectPool;
+import org.apache.commons.pool2.impl.GenericObjectPool;
 
 import javax.sql.rowset.CachedRowSet;
+import javax.sql.rowset.RowSetProvider;
 import java.io.IOException;
 import java.sql.Connection;
 import java.sql.ResultSet;
@@ -29,6 +30,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.prefs.Preferences;
+import java.util.stream.Collectors;
 
 @ThreadSafe
 public class ConnectionManager {
@@ -36,7 +38,7 @@ public class ConnectionManager {
     private static final int MAX_STORAGE_SLOTS = 20;
     public static String XML_ROOT = "serverlist";
     private final List<ServerConfig> serverConns;
-    private final Map<ServerConfig, ObjectPool> serverConnPool;
+    private final Map<ServerConfig, ObjectPool<?>> serverConnPool;
     private final Map<ServerConfig, Boolean> serverConnected = new ConcurrentHashMap<>();
     private final List<ServerConfig> readonlyServerConnections;
     private final CopyOnWriteArrayList<Listener> listeners;
@@ -68,7 +70,7 @@ public class ConnectionManager {
 
     public static List<ServerConfig> getConnectionsFromXml(String serverListXml) throws IOException {
         try {
-            if (serverListXml != null && serverListXml.length() > 0) {
+            if (serverListXml != null && !serverListXml.isEmpty()) {
                 String s = serverListXml.replaceAll(XML_ROOT + ">", "list>");
                 XStream xstream = new XStream(new StaxDriver());
 
@@ -101,7 +103,7 @@ public class ConnectionManager {
         try (Statement st = conn.createStatement()) {
             String pre = serverConfig.isKDB() ? "q)" : "";
             ResultSet rs = st.executeQuery(pre + sql);
-            CachedRowSet crs = javax.sql.rowset.RowSetProvider.newFactory().createCachedRowSet();
+            CachedRowSet crs = RowSetProvider.newFactory().createCachedRowSet();
             crs.populate(rs);
             return crs;
         } catch (SQLException sqe) {
@@ -117,18 +119,13 @@ public class ConnectionManager {
     }
 
     public List<ServerConfig> getServerConnections() {
-        List<ServerConfig> r = new ArrayList<>(this.readonlyServerConnections);
-        Comparator<ServerConfig> alphabetOrder = new Comparator<>() {
-            public int compare(ServerConfig sc1, ServerConfig sc2) {
-                return sc1.getName().compareTo(sc2.getName());
-            }
-        };
-        r.sort(alphabetOrder);
-        return r;
+        return this.readonlyServerConnections.stream()
+                .sorted(Comparator.comparing(ServerConfig::getName))
+                .collect(Collectors.toList());
     }
 
     public List<String> getServerNames() {
-        List<String> s = Lists.newArrayList();
+        List<String> s = new ArrayList<>();
         for (ServerConfig sc : this.getServerConnections()) {
             s.add(sc.getName());
         }
@@ -136,7 +133,7 @@ public class ConnectionManager {
     }
 
     private void addServerSilently(ServerConfig serverConnection) {
-        Preconditions.checkNotNull(serverConnection);
+        Objects.requireNonNull(serverConnection);
         String name = serverConnection.getName();
         ServerConfig existingSC = this.getServer(name);
         if (existingSC != null) {
@@ -160,7 +157,7 @@ public class ConnectionManager {
 
     public void addServer(List<ServerConfig> connections) {
         this.reloadFromPreferences();
-        Preconditions.checkNotNull(connections);
+        Objects.requireNonNull(connections);
         List<ServerConfig> failedConfigs = new ArrayList<>();
         for (ServerConfig sc : connections) {
             try {
@@ -201,7 +198,7 @@ public class ConnectionManager {
     }
 
     public void moveServer(ServerConfig serverConfig, String folderName) {
-        Preconditions.checkNotNull(serverConfig);
+        Objects.requireNonNull(serverConfig);
         LOG.info("moveServer(" + serverConfig.getName() + " to " + folderName + ")");
         String f = (folderName == null) ? "" : folderName;
         if (!serverConfig.getFolder().equals(f)) {
@@ -233,7 +230,7 @@ public class ConnectionManager {
     }
 
     public boolean removeServer(ServerConfig serverConfig) {
-        return this.removeServers(Lists.newArrayList(serverConfig))[0];
+        return this.removeServers(Collections.singletonList(serverConfig))[0];
     }
 
     public void removeServers() {
@@ -279,21 +276,18 @@ public class ConnectionManager {
 
     private Connection getConn(ServerConfig serverConfig) throws IOException {
         try {
-            GenericObjectPool genericObjectPool;
-            ObjectPool connPool = this.serverConnPool.get(serverConfig);
+            GenericObjectPool<PoolableConnection> genericObjectPool;
 
-            genericObjectPool = new GenericObjectPool();
-            Class.forName(serverConfig.getJdbcType().getDriver());
             ServerConfig sc = this.overrideServerConfig(serverConfig);
-
             DriverManagerConnectionFactory driverManagerConnectionFactory = new DriverManagerConnectionFactory(sc.getUrl(), sc.getUsername(), sc.getPassword());
-
-            PoolableConnectionFactory poolableConnectionFactory = new PoolableConnectionFactory(driverManagerConnectionFactory, genericObjectPool, null, null, false, true);
+            PoolableConnectionFactory poolableConnectionFactory = new PoolableConnectionFactory(driverManagerConnectionFactory, null);
+            genericObjectPool = new GenericObjectPool<>(poolableConnectionFactory);
+            Class.forName(serverConfig.getJdbcType().getDriver());
 
             this.serverConnPool.put(serverConfig, genericObjectPool);
             this.statusUpdate(serverConfig, true);
 
-            Connection c = (Connection) genericObjectPool.borrowObject();
+            PoolableConnection c = genericObjectPool.borrowObject();
             if (c.isClosed()) {
                 genericObjectPool.invalidateObject(c);
                 c = null;
@@ -326,7 +320,7 @@ public class ConnectionManager {
     }
 
     public ServerConfig getServer(String serverName) {
-        Preconditions.checkNotNull(serverName);
+        Objects.requireNonNull(serverName);
 
         synchronized (this.serverConns) {
             for (ServerConfig sc : this.serverConns) {
@@ -357,7 +351,7 @@ public class ConnectionManager {
     }
 
     public String toString() {
-        return MoreObjects.toStringHelper(this).add("serverConns", this.serverConns).add("listeners", this.listeners).toString();
+        return new ToStringBuilder(this).append("serverConns", this.serverConns).append("listeners", this.listeners).toString();
     }
 
     public void testConnection(ServerConfig serverConfig) throws IOException {
@@ -423,7 +417,7 @@ public class ConnectionManager {
     }
 
     public boolean isEmpty() {
-        return (this.serverConns.size() == 0);
+        return this.serverConns.isEmpty();
     }
 
     public void refreshFromPreferences() {
@@ -502,7 +496,7 @@ public class ConnectionManager {
     public Set<String> getFolders() {
         Set<String> r = Collections.emptySet();
         if (!this.serverConns.isEmpty()) {
-            r = Sets.newHashSet();
+            r = new HashSet<>();
             for (ServerConfig sc : this.serverConns) {
                 r.add(sc.getFolder());
             }
@@ -557,8 +551,8 @@ public class ConnectionManager {
     }
 
     public int renameFolder(String from, String to) {
-        Preconditions.checkNotNull(from);
-        Preconditions.checkNotNull(to);
+        Objects.requireNonNull(from);
+        Objects.requireNonNull(to);
         to = ServerConfig.cleanFolderName(to);
         from = ServerConfig.cleanFolderName(from);
 
@@ -585,7 +579,7 @@ public class ConnectionManager {
     }
 
     public List<ServerConfig> getServersInFolder(String folder) {
-        Preconditions.checkNotNull(folder);
+        Objects.requireNonNull(folder);
         String fn = ServerConfig.cleanFolderName(folder);
         List<ServerConfig> r = null;
         for (ServerConfig sc : this.serverConns) {

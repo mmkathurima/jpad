@@ -1,6 +1,6 @@
 package com.timestored.license;
 
-import com.google.common.base.Preconditions;
+import java.util.Objects;
 
 import java.util.ArrayList;
 import java.util.Date;
@@ -14,7 +14,7 @@ public class LicenseBuilder {
     private String company;
 
     private LicenseBuilder(String owner) {
-        this.owner = Preconditions.checkNotNull(owner);
+        this.owner = Objects.requireNonNull(owner);
     }
 
     public static LicenseBuilder getInstance(String owner) {

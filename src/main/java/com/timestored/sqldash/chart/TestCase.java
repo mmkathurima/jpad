@@ -1,6 +1,6 @@
 package com.timestored.sqldash.chart;
 
-import com.google.common.base.MoreObjects;
+import org.apache.commons.lang3.builder.ToStringBuilder;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -17,7 +17,7 @@ class TestCase {
     }
 
     public String toString() {
-        return MoreObjects.toStringHelper(this).add("kdbQuery", this.kdbQuery).add("name", this.name).add("resultSet", this.resultSet).toString();
+        return new ToStringBuilder(this).append("kdbQuery", this.kdbQuery).append("name", this.name).append("resultSet", this.resultSet).toString();
     }
 
     public String getName() {

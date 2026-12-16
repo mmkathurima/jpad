@@ -1,6 +1,6 @@
 package com.timestored.sqldash.stockdb;
 
-import com.google.common.base.MoreObjects;
+import org.apache.commons.lang3.builder.ToStringBuilder;
 import net.jcip.annotations.Immutable;
 
 @Immutable
@@ -82,7 +82,7 @@ public class Stock {
     }
 
     public String toString() {
-        return MoreObjects.toStringHelper(this).add("symbol", this.symbol).add("name", this.name).add("price", this.price).add("volume", this.volume).add("pe", this.pe).add("eps", this.eps).add("week52low", this.week52low).add("week52high", this.week52high).add("daylow", this.daylow).add("dayhigh", this.dayhigh).add("movingav50day", this.movingav50day).add("marketcap", this.marketcap).toString();
+        return new ToStringBuilder(this).append("symbol", this.symbol).append("name", this.name).append("price", this.price).append("volume", this.volume).append("pe", this.pe).append("eps", this.eps).append("week52low", this.week52low).append("week52high", this.week52high).append("daylow", this.daylow).append("dayhigh", this.dayhigh).append("movingav50day", this.movingav50day).append("marketcap", this.marketcap).toString();
     }
 }
 

@@ -1,8 +1,8 @@
 package com.timestored.sqldash.forms;
 
-import com.google.common.primitives.Ints;
 import com.timestored.sqldash.model.DesktopModel;
 import com.timestored.sqldash.theme.DBIcons;
+import org.apache.commons.lang3.ArrayUtils;
 
 import javax.swing.*;
 import javax.swing.event.ListSelectionEvent;
@@ -52,7 +52,7 @@ class WListWListSelector
         }
 
         int[] alreadySelected = this.l.getSelectedIndices();
-        int[] nowSelected = Ints.toArray(indices);
+        int[] nowSelected = indices.stream().mapToInt(i -> i).toArray();
         this.ignoreChanges = true;
         if (!Arrays.equals(alreadySelected, nowSelected)) {
             this.l.setSelectedIndices(nowSelected);

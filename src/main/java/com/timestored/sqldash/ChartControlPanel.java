@@ -1,6 +1,5 @@
 package com.timestored.sqldash;
 
-import com.google.common.collect.Maps;
 import com.timestored.TimeStored;
 import com.timestored.misc.HtmlUtils;
 import com.timestored.sqldash.chart.ChartTheme;
@@ -17,6 +16,7 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -43,14 +43,14 @@ public class ChartControlPanel
         this.app = app;
 
         List<ViewStrategy> chartStrats = ViewStrategyFactory.getStrategies();
-        Map<String, ViewStrategy> descToChartStrat = Maps.newLinkedHashMap();
+        Map<String, ViewStrategy> descToChartStrat = new LinkedHashMap<>();
         for (ViewStrategy cs : chartStrats) {
             descToChartStrat.put(cs.getDescription(), cs);
         }
         this.chartStratComboBoxModel = new MapComboBoxModel<>(descToChartStrat);
 
         List<ChartTheme> chartThemes = ViewStrategyFactory.getThemes();
-        Map<String, ChartTheme> descToChartTheme = Maps.newLinkedHashMap();
+        Map<String, ChartTheme> descToChartTheme = new LinkedHashMap<>();
         for (ChartTheme ct : chartThemes) {
             descToChartTheme.put(ct.getTitle(), ct);
         }

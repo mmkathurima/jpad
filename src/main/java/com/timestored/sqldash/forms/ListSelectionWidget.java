@@ -1,7 +1,7 @@
 package com.timestored.sqldash.forms;
 
-import com.google.common.base.MoreObjects;
-import com.google.common.base.Preconditions;
+import org.apache.commons.lang3.builder.ToStringBuilder;
+import java.util.Objects;
 import com.timestored.sqldash.model.*;
 import com.timestored.sqldash.theme.DBIcons;
 import com.timestored.theme.Theme;
@@ -211,7 +211,7 @@ class ListSelectionWidget
     }
 
     void setHardcodedOptions(String hardcodedOptionsCsv) {
-        String h = Preconditions.checkNotNull(hardcodedOptionsCsv).trim();
+        String h = Objects.requireNonNull(hardcodedOptionsCsv).trim();
         if (!hardcodedOptionsCsv.equals(this.hardcodedOptionsCsv)) {
             if (h.length() > 0) {
                 this.hardcodedOptions = Arrays.asList(h.split(","));
@@ -261,7 +261,7 @@ class ListSelectionWidget
     }
 
     public String toString() {
-        return MoreObjects.toStringHelper(this).add("super", super.toString()).add("selectorType", this.selectorType).toString();
+        return new ToStringBuilder(this).append("super", super.toString()).append("selectorType", this.selectorType).toString();
     }
 
     public Icon getIcon() {

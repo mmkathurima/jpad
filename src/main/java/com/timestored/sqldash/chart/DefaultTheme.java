@@ -1,6 +1,6 @@
 package com.timestored.sqldash.chart;
 
-import com.google.common.base.Preconditions;
+import java.util.Objects;
 import org.jfree.chart.JFreeChart;
 import org.jfree.chart.StandardChartTheme;
 import org.jfree.chart.axis.CategoryAxis;
@@ -30,9 +30,9 @@ class DefaultTheme
     private final String title;
 
     private DefaultTheme(ColorScheme colorScheme, String title, String description) {
-        this.colorScheme = Preconditions.checkNotNull(colorScheme);
-        this.title = Preconditions.checkNotNull(title);
-        this.description = Preconditions.checkNotNull(description);
+        this.colorScheme = Objects.requireNonNull(colorScheme);
+        this.title = Objects.requireNonNull(title);
+        this.description = Objects.requireNonNull(description);
 
         this.chartTheme = (StandardChartTheme) StandardChartTheme.createJFreeTheme();
         this.chartTheme.setXYBarPainter(barPainter);
@@ -114,16 +114,16 @@ class DefaultTheme
 
         if (chart.getPlot() instanceof CombinedDomainXYPlot) {
 
-            List<Plot> plots = ((CombinedDomainXYPlot) chart.getPlot()).getSubplots();
-            for (Plot plot : plots) {
-                int domainAxisCount = ((XYPlot) plot).getDomainAxisCount();
-                int rangeAxisCount = ((XYPlot) plot).getRangeAxisCount();
+            List<XYPlot> plots = ((CombinedDomainXYPlot) chart.getPlot()).getSubplots();
+            for (XYPlot plot : plots) {
+                int domainAxisCount = plot.getDomainAxisCount();
+                int rangeAxisCount = plot.getRangeAxisCount();
                 int i;
                 for (i = 0; i < domainAxisCount; i++) {
-                    setAxisColor(((XYPlot) plot).getDomainAxis(i), this.colorScheme);
+                    setAxisColor(plot.getDomainAxis(i), this.colorScheme);
                 }
                 for (i = 0; i < rangeAxisCount; i++) {
-                    setAxisColor(((XYPlot) plot).getRangeAxis(i), this.colorScheme);
+                    setAxisColor(plot.getRangeAxis(i), this.colorScheme);
                 }
             }
         } else {

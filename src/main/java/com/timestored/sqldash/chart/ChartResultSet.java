@@ -1,12 +1,13 @@
 package com.timestored.sqldash.chart;
 
-import com.google.common.base.Joiner;
-import com.google.common.base.MoreObjects;
-import com.google.common.base.Preconditions;
-import com.google.common.collect.Lists;
+import org.apache.commons.lang3.Validate;
+import org.apache.commons.lang3.builder.ToStringBuilder;
+import java.util.Objects;
+import java.util.ArrayList;
 import org.jfree.data.time.Day;
 import org.jfree.data.time.Millisecond;
 import org.jfree.data.time.RegularTimePeriod;
+import org.junit.Assert;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -23,21 +24,19 @@ class ChartResultSet {
     private final String colTitle;
 
     ChartResultSet(List<NumericCol> numericColumns, List<StringyCol> stringyColumns, List<String> rowTitles, TimeCol timeCol, String rowTitle, String colTitle) {
-        this.numericColumns = Collections.unmodifiableList(Preconditions.checkNotNull(numericColumns));
-        this.stringyColumns = Collections.unmodifiableList(Preconditions.checkNotNull(stringyColumns));
-        this.rowLabels = Collections.unmodifiableList(Preconditions.checkNotNull(rowTitles));
-        this.rowTitle = Preconditions.checkNotNull(rowTitle);
-        this.colTitle = Preconditions.checkNotNull(colTitle);
+        this.numericColumns = Collections.unmodifiableList(Objects.requireNonNull(numericColumns));
+        this.stringyColumns = Collections.unmodifiableList(Objects.requireNonNull(stringyColumns));
+        this.rowLabels = Collections.unmodifiableList(Objects.requireNonNull(rowTitles));
+        this.rowTitle = Objects.requireNonNull(rowTitle);
+        this.colTitle = Objects.requireNonNull(colTitle);
         this.timeCol = timeCol;
 
         int rowCount = rowTitles.size();
-        Preconditions.checkArgument((timeCol == null || (timeCol.getDates()).length == rowCount));
-        for (NumericCol c : this.numericColumns) {
-            Preconditions.checkArgument(((c.getDoubles()).length == rowCount));
-        }
-        for (StringyCol c : this.stringyColumns) {
-            Preconditions.checkArgument((c.getVals().size() == rowCount));
-        }
+        Validate.isTrue((timeCol == null || (timeCol.getDates()).length == rowCount));
+        for (NumericCol c : this.numericColumns)
+            Validate.isTrue(((c.getDoubles()).length == rowCount));
+        for (StringyCol c : this.stringyColumns)
+            Validate.isTrue((c.getVals().size() == rowCount));
     }
 
     public static ChartResultSet getInstance(ResultSet rs) throws SQLException {
@@ -78,7 +77,7 @@ class ChartResultSet {
     }
 
     private List<String> getColumnNames(List<? extends Col> cols) {
-        List<String> n = Lists.newArrayList();
+        List<String> n = new ArrayList<>();
         for (Col c : cols) {
             n.add(c.getLabel());
         }
@@ -86,15 +85,15 @@ class ChartResultSet {
     }
 
     public String toString() {
-        MoreObjects.ToStringHelper tsh = MoreObjects.toStringHelper(this).add("numericColumns", Joiner.on(',').join(this.getColumnNames(this.numericColumns)));
+        ToStringBuilder tsh = new ToStringBuilder(this).append("numericColumns", String.join(",", this.getColumnNames(this.numericColumns)));
 
         if (this.timeCol == null) {
-            tsh.add("timeCol", "no time col");
+            tsh.append("timeCol", "no time col");
         } else {
-            tsh.add("timeCol", this.timeCol.getLabel());
+            tsh.append("timeCol", this.timeCol.getLabel());
         }
-        if (this.numericColumns.size() > 0) {
-            tsh.add("numeric rows", (this.numericColumns.get(0).getDoubles()).length);
+        if (!this.numericColumns.isEmpty()) {
+            tsh.append("numeric rows", (this.numericColumns.get(0).getDoubles()).length);
         }
         return tsh.toString();
     }

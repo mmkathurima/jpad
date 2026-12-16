@@ -1,6 +1,6 @@
 package com.timestored.sqldash.stockdb;
 
-import com.google.common.base.MoreObjects;
+import org.apache.commons.lang3.builder.ToStringBuilder;
 import net.jcip.annotations.Immutable;
 
 import java.util.Date;
@@ -54,7 +54,7 @@ public class OHLCDataPoint {
     }
 
     public String toString() {
-        return MoreObjects.toStringHelper(this).add("date", this.date).add("open", this.open).add("high", this.high).add("low", this.low).add("close", this.close).add("vol", this.vol).add("adjClose", this.adjClose).toString();
+        return new ToStringBuilder(this).append("date", this.date).append("open", this.open).append("high", this.high).append("low", this.low).append("close", this.close).append("vol", this.vol).append("adjClose", this.adjClose).toString();
     }
 }
 

@@ -1,6 +1,6 @@
 package com.timestored.sqldash.model;
 
-import com.google.common.base.Preconditions;
+import java.util.Objects;
 import com.timestored.connections.ConnectionManager;
 import com.timestored.connections.ServerConfig;
 
@@ -125,7 +125,7 @@ public class AppModel {
     }
 
     public void setConnectionManager(ConnectionManager connMan) {
-        this.connMan = Preconditions.checkNotNull(connMan);
+        this.connMan = Objects.requireNonNull(connMan);
         this.queryEngine.setConnectionManager(connMan);
         LOG.info("setConnectionManager: " + connMan);
     }

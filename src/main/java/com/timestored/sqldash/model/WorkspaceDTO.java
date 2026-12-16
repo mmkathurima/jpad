@@ -1,6 +1,6 @@
 package com.timestored.sqldash.model;
 
-import com.google.common.base.MoreObjects;
+import org.apache.commons.lang3.builder.ToStringBuilder;
 import com.thoughtworks.xstream.annotations.XStreamAlias;
 import com.thoughtworks.xstream.annotations.XStreamAsAttribute;
 
@@ -23,7 +23,7 @@ class WorkspaceDTO {
     }
 
     public String toString() {
-        return MoreObjects.toStringHelper(this).add("title", this.title).add("widgets", this.widgets).toString();
+        return new ToStringBuilder(this).append("title", this.title).append("widgets", this.widgets).toString();
     }
 }
 

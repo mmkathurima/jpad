@@ -1,8 +1,10 @@
 package com.timestored.license;
 
-import com.google.common.base.MoreObjects;
-import com.google.common.base.Objects;
-import com.google.common.base.Preconditions;
+import org.apache.commons.lang3.Validate;
+import org.apache.commons.lang3.builder.EqualsBuilder;
+import org.apache.commons.lang3.builder.HashCodeBuilder;
+import org.apache.commons.lang3.builder.ToStringBuilder;
+import java.util.Objects;
 import com.thoughtworks.xstream.annotations.XStreamAlias;
 import com.thoughtworks.xstream.annotations.XStreamAsAttribute;
 
@@ -18,9 +20,9 @@ class FeatureLicense {
     private final Date endDate;
 
     FeatureLicense(String title, Date endDate, Date startDate) {
-        this.title = Preconditions.checkNotNull(title);
+        this.title = Objects.requireNonNull(title);
         if (endDate != null && startDate != null) {
-            Preconditions.checkArgument(endDate.after(startDate));
+            Validate.isTrue(endDate.after(startDate));
         }
         this.startDate = startDate;
         this.endDate = endDate;
@@ -43,17 +45,17 @@ class FeatureLicense {
     }
 
     public String toString() {
-        return MoreObjects.toStringHelper(this).add("title", this.title).add("startDate", this.startDate).add("endDate", this.endDate).toString();
+        return new ToStringBuilder(this).append("title", this.title).append("startDate", this.startDate).append("endDate", this.endDate).toString();
     }
 
     public int hashCode() {
-        return Objects.hashCode(this.title, this.startDate, this.endDate);
+        return HashCodeBuilder.reflectionHashCode(this);
     }
 
     public boolean equals(Object object) {
         if (object instanceof FeatureLicense) {
             FeatureLicense that = (FeatureLicense) object;
-            return (Objects.equal(this.title, that.title) && Objects.equal(this.startDate, that.startDate) && Objects.equal(this.endDate, that.endDate));
+            return (new EqualsBuilder().append(this.title, that.title).append(this.startDate, that.startDate).append(this.endDate, that.endDate).isEquals());
         }
 
         return false;

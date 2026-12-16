@@ -1,6 +1,6 @@
 package io.jpad;
 
-import com.google.common.base.Preconditions;
+import java.util.Objects;
 import com.timestored.command.Command;
 import com.timestored.command.CommandProvider;
 import com.timestored.docs.Document;
@@ -33,10 +33,10 @@ public class JPadActions
     private final UploadSnipAction uploadSnipAction;
 
     public JPadActions(JEngine jEngine, DocumentTabbedPane documentTabbedPane, JPPersistence jpPersistence, Frame frame, OpenDocumentsModel openDocumentsModel, RunConfig runConfig) {
-        this.jEngine = Preconditions.checkNotNull(jEngine);
-        this.jpPersistence = Preconditions.checkNotNull(jpPersistence);
-        this.frame = Preconditions.checkNotNull(frame);
-        this.openDocumentsModel = Preconditions.checkNotNull(openDocumentsModel);
+        this.jEngine = Objects.requireNonNull(jEngine);
+        this.jpPersistence = Objects.requireNonNull(jpPersistence);
+        this.frame = Objects.requireNonNull(frame);
+        this.openDocumentsModel = Objects.requireNonNull(openDocumentsModel);
 
         this.uploadSnipAction = new UploadSnipAction();
         this.uploadSnipAction.putValue("AcceleratorKey", KeyStroke.getKeyStroke(117, 0));

@@ -1,8 +1,7 @@
 package io.jpad.model;
 
-import com.google.common.base.Preconditions;
-import com.google.common.collect.ImmutableList;
-import com.google.common.collect.Lists;
+import java.util.Objects;
+import java.util.ArrayList;
 import com.timestored.misc.HtmlUtils;
 import io.jpad.scratch.CapturedObject;
 import org.jetbrains.annotations.NotNull;
@@ -36,7 +35,7 @@ public class RunResult {
 
     RunResult(RunConfig runConfig) {
 
-        this.runConfig = Preconditions.checkNotNull(runConfig);
+        this.runConfig = Objects.requireNonNull(runConfig);
     }
 
     public RunConfig getRunConfig() {
@@ -70,7 +69,7 @@ public class RunResult {
 
     public void setJPadCode(JPadCode jPadCode) {
 
-        this.jPadCode = Preconditions.checkNotNull(jPadCode);
+        this.jPadCode = Objects.requireNonNull(jPadCode);
 
         this.setStage(Stage.CONVERTED_TO_JAVA);
     }
@@ -86,7 +85,7 @@ public class RunResult {
 
     private void setStage(Stage stage) {
 
-        Preconditions.checkNotNull(stage);
+        Objects.requireNonNull(stage);
 
         if (!stage.equals(Stage.COMPLETED) && !stage.isDirectlyAfter(this.stage)) {
 
@@ -104,7 +103,7 @@ public class RunResult {
 
         this.compileResult = (compileResult == null) ? "" : compileResult;
 
-        List<Diagnostic<? extends JavaFileObject>> ds = Lists.newArrayList();
+        List<Diagnostic<? extends JavaFileObject>> ds = new ArrayList<>();
 
         if (diagnostics != null) {
 
@@ -114,7 +113,7 @@ public class RunResult {
             }
         }
 
-        this.diagnostics = ImmutableList.copyOf(ds);
+        this.diagnostics = List.copyOf(ds);
 
         this.setStage(Stage.COMPILED);
     }
@@ -292,7 +291,7 @@ public class RunResult {
 
         public WrappedDiagnostic(Diagnostic<? extends JavaFileObject> diagnostic) {
 
-            this.d = Preconditions.checkNotNull(diagnostic);
+            this.d = Objects.requireNonNull(diagnostic);
         }
 
         private long trans(long l) {

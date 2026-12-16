@@ -1,6 +1,6 @@
 package com.timestored.sqldash.model;
 
-import com.google.common.base.MoreObjects;
+import org.apache.commons.lang3.builder.ToStringBuilder;
 import com.thoughtworks.xstream.annotations.XStreamAlias;
 import com.thoughtworks.xstream.annotations.XStreamAsAttribute;
 import com.timestored.sqldash.chart.ChartTheme;
@@ -65,7 +65,7 @@ class ChartWidgetDTO
     }
 
     public String toString() {
-        return MoreObjects.toStringHelper(this).add("title", this.title).add("query", this.query).add("server", this.server).add("theme", this.theme).add("id", this.id).add("refresh", this.refresh).add("type", this.type).toString();
+        return new ToStringBuilder(this).append("title", this.title).append("query", this.query).append("server", this.server).append("theme", this.theme).append("id", this.id).append("refresh", this.refresh).append("type", this.type).toString();
     }
 }
 

@@ -1,10 +1,9 @@
 package com.timestored.sqldash.model;
 
-import com.google.common.base.Objects;
-
 import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
+import java.util.Objects;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -35,7 +34,7 @@ public class DBHelper {
 
             while (rsA.next() & rsB.next()) {
                 for (c = 1; c <= cols; c++) {
-                    boolean eq = Objects.equal(rsA.getObject(c), rsB.getObject(c));
+                    boolean eq = Objects.equals(rsA.getObject(c), rsB.getObject(c));
                     if (!eq) {
                         if (LOG.isLoggable(Level.FINER)) {
                             LOG.log(Level.FINE, " rsA.getObject(c) = " + rsA.getObject(c).toString());

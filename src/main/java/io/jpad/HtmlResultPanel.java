@@ -1,26 +1,23 @@
 package io.jpad;
 
-import com.google.common.io.Resources;
 import com.timestored.swingxx.SwingUtils;
 import com.timestored.theme.Theme;
 import io.jpad.model.JPadCode;
 import io.jpad.model.PanelResultRenderer;
 import io.jpad.model.RunResult;
-import javafx.application.Platform;
-import javafx.embed.swing.JFXPanel;
-import javafx.print.PrinterJob;
-import javafx.scene.Scene;
-import javafx.scene.control.ContextMenu;
-import javafx.scene.control.MenuItem;
-import javafx.scene.input.MouseButton;
-import javafx.scene.web.WebView;
 import org.jetbrains.annotations.Nullable;
+import org.xhtmlrenderer.simple.FSScrollPane;
+import org.xhtmlrenderer.simple.XHTMLPanel;
+import org.xhtmlrenderer.simple.XHTMLPrintable;
+import org.xhtmlrenderer.simple.extend.XhtmlNamespaceHandler;
 
-import javax.swing.JToolBar;
-import java.awt.Desktop;
-import java.io.File;
-import java.io.IOException;
+import javax.swing.*;
+import java.awt.*;
+import java.awt.print.PrinterException;
+import java.awt.print.PrinterJob;
+import java.io.*;
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -29,7 +26,7 @@ public class HtmlResultPanel extends PanelResultRenderer {
     private static final Logger log = Logger.getLogger(HtmlResultPanel.class.getName());
     private static final long serialVersionUID = 1L;
     private final String css;
-    private JFXPanel jfxPanel;
+    private XHTMLPanel resultPanel;
     private String html;
     private RunResult runResult;
     private File htmlLastSaveFile;
@@ -41,12 +38,22 @@ public class HtmlResultPanel extends PanelResultRenderer {
         this.html = "";
         this.htmlLastSaveFile = null;
         this.csvLastSaveFile = null;
-        this.setLayout(new java.awt.BorderLayout());
-        JToolBar toolBar = new JToolBar("htmlResultBar");
+        this.setLayout(new BorderLayout());
 
-        try {
-            c = Resources.toString(Resources.getResource("s.css"), StandardCharsets.UTF_8);
-        } catch (Exception e) {
+        String name = "s.css";
+        InputStream in = Thread.currentThread().getContextClassLoader().getResourceAsStream(name);
+        if (in == null)
+            in = this.getClass().getClassLoader().getResourceAsStream(name);
+        if (in == null)
+            throw new IllegalArgumentException("resource " + name + " not found.");
+        try (InputStream inputStream = in; BufferedInputStream bis = new BufferedInputStream(inputStream);
+             ByteArrayOutputStream baos = new ByteArrayOutputStream();
+             BufferedOutputStream bos = new BufferedOutputStream(baos)) {
+            for (int read; (read = bis.read()) != -1;)
+                bos.write(read);
+            bos.flush();
+            c = baos.toString(StandardCharsets.UTF_8);
+        } catch (IOException e) {
             c = "";
         }
         this.css = c;
@@ -77,48 +84,49 @@ public class HtmlResultPanel extends PanelResultRenderer {
     private synchronized void display(String body) {
         this.html = "<html><head><style>" + this.css + "</style></head><body>" + body + "</body></html>";
 
-        if (this.jfxPanel == null) {
-            this.jfxPanel = new JFXPanel();
-            this.add(this.jfxPanel, "Center");
+        if (this.resultPanel == null) {
+            this.resultPanel = new XHTMLPanel();
+            this.add(new FSScrollPane(this.resultPanel), "Center");
         }
 
-        Platform.runLater(() -> {
-            WebView webView = new WebView();
-            webView.setContextMenuEnabled(false);
-            this.createContextMenu(webView);
-            this.jfxPanel.setScene(new Scene(webView));
-            webView.getEngine().loadContent(this.html);
-        });
+        this.createContextMenu(this.resultPanel);
+        this.resultPanel.setDocumentFromString(this.html, null, new XhtmlNamespaceHandler());
     }
 
-    private void createContextMenu(WebView webView) {
-        ContextMenu contextMenu = new ContextMenu();
+    private void createContextMenu(XHTMLPanel panel) {
+        JPopupMenu contextMenu = new JPopupMenu();
 
-        MenuItem reload = new MenuItem("Reload");
-        reload.setOnAction(e -> webView.getEngine().reload());
+        JMenuItem reload = new JMenuItem("Reload");
+        reload.addActionListener(e -> panel.reloadDocument(panel.getDocument()));
 
-        MenuItem savePage = new MenuItem("Save Page...");
-        savePage.setOnAction(e -> this.htmlLastSaveFile = askUserToSaveAs(this.htmlLastSaveFile, this.html, "html"));
+        JMenuItem savePage = new JMenuItem("Save Page...");
+        savePage.addActionListener(e -> this.htmlLastSaveFile = askUserToSaveAs(this.htmlLastSaveFile, this.html, "html"));
 
-        MenuItem saveCsv = new MenuItem("Export as csv...");
+        JMenuItem saveCsv = new JMenuItem("Export as csv...");
         if (this.runResult != null) {
-            saveCsv.setOnAction(e -> this.csvLastSaveFile = askUserToSaveAs(this.csvLastSaveFile, this.runResult.toCsv(), "csv"));
+            saveCsv.addActionListener(e -> this.csvLastSaveFile = askUserToSaveAs(this.csvLastSaveFile, this.runResult.toCsv(), "csv"));
         } else {
-            saveCsv.setDisable(true);
+            saveCsv.setEnabled(false);
         }
 
-        MenuItem print = new MenuItem("Print");
-        print.setOnAction(e -> webView.getEngine().print(PrinterJob.createPrinterJob()));
+        JMenuItem print = new JMenuItem("Print");
+        print.addActionListener(e -> {
+            PrinterJob printJob = PrinterJob.getPrinterJob();
+            printJob.setPrintable(new XHTMLPrintable(panel));
 
-        contextMenu.getItems().addAll(reload, savePage, saveCsv, print);
-
-        webView.setOnMousePressed(e -> {
-            if (e.getButton() == MouseButton.SECONDARY) {
-                contextMenu.show(webView, e.getScreenX(), e.getScreenY());
-            } else {
-                contextMenu.hide();
+            if (printJob.printDialog()) {
+                try {
+                    printJob.print();
+                } catch (PrinterException ex) {
+                    throw new RuntimeException(ex);
+                }
             }
         });
+
+        for (JMenuItem jMenuItem : Arrays.asList(reload, savePage, saveCsv, print))
+            contextMenu.add(jMenuItem);
+
+        panel.setComponentPopupMenu(contextMenu);
     }
 
     public String getLatestRendering() {

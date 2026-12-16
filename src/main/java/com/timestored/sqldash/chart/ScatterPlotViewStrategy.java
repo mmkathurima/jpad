@@ -1,8 +1,7 @@
 package com.timestored.sqldash.chart;
 
-import com.google.common.base.Joiner;
-import com.google.common.base.Preconditions;
-import com.google.common.collect.ImmutableList;
+import java.util.Collections;
+import java.util.Objects;
 import com.timestored.connections.JdbcTypes;
 import com.timestored.sqldash.theme.DBIcons;
 import com.timestored.theme.Icon;
@@ -48,7 +47,7 @@ public enum ScatterPlotViewStrategy
     }
 
     public UpdateableView getView(ChartTheme theme) {
-        Preconditions.checkNotNull(theme);
+        Objects.requireNonNull(theme);
 
         return new HardRefreshUpdateableView(new HardRefreshUpdateableView.ViewGetter() {
 
@@ -93,15 +92,15 @@ public enum ScatterPlotViewStrategy
     public List<ExampleView> getExamples() {
         ExampleView ev = new ExampleView("Country Population and GDP", "The first column GDP is used for the x-axis. The subsequent columns are then plotted against that x axis as separate colored series.", ExampleTestCases.COUNTRY_STATS_ADJUSTED_POP);
 
-        return ImmutableList.of(ev);
+        return Collections.singletonList(ev);
     }
 
     public String getFormatExplainationHtml() {
-        return "<ol><li>" + Joiner.on("</li><li>").join(FORMATA) + "</li></ol>";
+        return "<ol><li>" + String.join("</li><li>", FORMATA) + "</li></ol>";
     }
 
     public String getFormatExplaination() {
-        return Joiner.on("\r\n").join(FORMATA);
+        return String.join("\r\n", FORMATA);
     }
 
     public Component getControlPanel() {

@@ -1,7 +1,5 @@
 package com.timestored.sqldash;
 
-import com.google.common.base.Joiner;
-import com.google.common.io.Files;
 import com.timestored.connections.ConnectionManager;
 import com.timestored.connections.ServerConfig;
 import com.timestored.misc.CmdRunner;
@@ -13,6 +11,8 @@ import joptsimple.OptionSet;
 import javax.sql.rowset.CachedRowSet;
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
@@ -39,7 +39,7 @@ public class SqlChart {
 
             Exception ex = null;
             try {
-                LOG.info("Generating Chart for args: " + Joiner.on(" ").join(args));
+                LOG.info("Generating Chart for args: " + String.join(" ", args));
                 OptionSet o = ChartParams.parse(args);
                 if (o.has("?")) {
                     try {
@@ -95,7 +95,8 @@ public class SqlChart {
         boolean showWatermark = !SDLicenser.isPermissioned(SDLicenser.Section.PRO);
         File file = chartParams.file;
         try {
-            Files.createParentDirs(file);
+            Path path = file.isDirectory() ? file.toPath() : file.getParentFile().toPath();
+            Files.createDirectories(path);
             ChartUtils.save(chartParams.viewStrategy, rs, file, chartParams.width, chartParams.height, showWatermark, chartParams.chartTheme);
         } catch (ChartFormatException e) {
             String msg = "Error: " + e.getMessage() + "\r\n\r\nFormat Expected:\r\n";

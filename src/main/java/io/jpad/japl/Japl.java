@@ -1,6 +1,8 @@
 package io.jpad.japl;
 
-import com.google.common.base.Preconditions;
+import org.apache.commons.lang3.Validate;
+
+import java.util.Objects;
 
 import java.util.*;
 
@@ -562,7 +564,7 @@ public class Japl {
 
     public static double[] step(double from, double to, int numSteps) {
 
-        Preconditions.checkArgument((numSteps >= 0));
+        Validate.isTrue(numSteps >= 0);
 
         if (numSteps == 0)
             return new double[0];

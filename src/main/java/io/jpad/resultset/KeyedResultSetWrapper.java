@@ -1,7 +1,8 @@
 package io.jpad.resultset;
 
-import com.google.common.base.Preconditions;
+import java.util.Objects;
 import com.timestored.sqldash.chart.BaseResultSet;
+import org.apache.commons.lang3.Validate;
 import org.jetbrains.annotations.NotNull;
 
 import java.sql.ResultSet;
@@ -18,13 +19,13 @@ public class KeyedResultSetWrapper
 
     public KeyedResultSetWrapper(@NotNull ResultSet rs, int numberOfKeyColumns, @NotNull String caption) {
 
-        this.rs = Preconditions.checkNotNull(rs);
+        this.rs = Objects.requireNonNull(rs);
 
-        this.caption = Preconditions.checkNotNull(caption);
+        this.caption = Objects.requireNonNull(caption);
 
         try {
 
-            Preconditions.checkArgument((numberOfKeyColumns >= 0 && numberOfKeyColumns < rs.getMetaData().getColumnCount()));
+            Validate.isTrue(numberOfKeyColumns >= 0 && numberOfKeyColumns < rs.getMetaData().getColumnCount());
         } catch (SQLException e) {
 
             throw new IllegalStateException();

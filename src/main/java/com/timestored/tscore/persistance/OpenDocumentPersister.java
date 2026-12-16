@@ -1,8 +1,7 @@
 package com.timestored.tscore.persistance;
 
-import com.google.common.base.Joiner;
-import com.google.common.base.Preconditions;
-import com.google.common.collect.Lists;
+import java.util.*;
+
 import com.timestored.docs.Document;
 import com.timestored.docs.OpenDocumentsModel;
 import com.timestored.misc.FifoBuffer;
@@ -10,8 +9,6 @@ import com.timestored.misc.IOUtils;
 
 import java.io.File;
 import java.io.IOException;
-import java.util.Collections;
-import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -34,18 +31,18 @@ public class OpenDocumentPersister
     private final KeyInterface lastOpenedFolderKey;
 
     public OpenDocumentPersister(OpenDocumentsModel openDocumentsModel, PersistenceInterface persistance, File scratchDir, KeyInterface recentDocsKey, KeyInterface lastOpenedFolderKey) {
-        this.openDocumentsModel = Preconditions.checkNotNull(openDocumentsModel);
-        this.persistance = Preconditions.checkNotNull(persistance);
-        this.scratchDir = Preconditions.checkNotNull(scratchDir);
-        this.recentDocsKey = Preconditions.checkNotNull(recentDocsKey);
-        this.lastOpenedFolderKey = Preconditions.checkNotNull(lastOpenedFolderKey);
+        this.openDocumentsModel = Objects.requireNonNull(openDocumentsModel);
+        this.persistance = Objects.requireNonNull(persistance);
+        this.scratchDir = Objects.requireNonNull(scratchDir);
+        this.recentDocsKey = Objects.requireNonNull(recentDocsKey);
+        this.lastOpenedFolderKey = Objects.requireNonNull(lastOpenedFolderKey);
 
         this.recentFilePaths.addAll(getFilePaths(persistance, recentDocsKey));
         scratchDir.mkdir();
     }
 
     private static List<String> getFilePaths(PersistenceInterface persistance, KeyInterface filekey) {
-        List<String> filepaths = Lists.newArrayList();
+        List<String> filepaths = new ArrayList<>();
         String recent = persistance.get(filekey, "");
         String[] recDocs = recent.split(";");
         for (String filepath : recDocs) {
@@ -59,7 +56,7 @@ public class OpenDocumentPersister
     private void persistOpenDocuments() {
         this.storeDocumentsScratch();
 
-        String recent = Joiner.on(";").join(this.recentFilePaths.getAll());
+        String recent = String.join(";", this.recentFilePaths.getAll());
         this.persistance.put(this.recentDocsKey, recent);
     }
 
@@ -94,12 +91,12 @@ public class OpenDocumentPersister
     }
 
     public void restoreDocuments() {
-        List<Document> startingDocuments = Lists.newArrayList(this.openDocumentsModel.getDocuments());
+        List<Document> startingDocuments = this.openDocumentsModel.getDocuments();
 
         File[] files = this.scratchDir.listFiles();
         List<File> scratchFiles = Collections.emptyList();
         if (files != null) {
-            scratchFiles = Lists.newArrayList(files);
+            scratchFiles = Arrays.asList(files);
         }
 
         for (File f : scratchFiles) {

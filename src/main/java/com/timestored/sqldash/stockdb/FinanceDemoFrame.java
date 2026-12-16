@@ -1,6 +1,6 @@
 package com.timestored.sqldash.stockdb;
 
-import com.google.common.base.Preconditions;
+import java.util.Objects;
 import com.timestored.swingxx.ScrollingTextArea;
 import com.timestored.theme.Theme;
 
@@ -27,7 +27,7 @@ public class FinanceDemoFrame
         super("Stock Database Demo Runner");
         this.setIconImage(Theme.CIcon.SERVER_GO.getBufferedImage());
 
-        this.fdDemo = Preconditions.checkNotNull(financeDataDemo);
+        this.fdDemo = Objects.requireNonNull(financeDataDemo);
 
         Container cp = this.getContentPane();
         cp.setLayout(new BorderLayout());

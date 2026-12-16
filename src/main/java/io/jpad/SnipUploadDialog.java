@@ -1,6 +1,6 @@
 package io.jpad;
 
-import com.google.common.base.Preconditions;
+import java.util.Objects;
 import com.timestored.misc.HtmlUtils;
 import com.timestored.swingxx.SwingUtils;
 import com.timestored.theme.Theme;
@@ -37,9 +37,9 @@ public class SnipUploadDialog
     public SnipUploadDialog(Frame parent, Snip snip, String username, String password) {
         super(parent, "Snip Uploader");
         this.pparent = parent;
-        this.snip = Preconditions.checkNotNull(snip);
-        this.username = Preconditions.checkNotNull(username);
-        this.password = Preconditions.checkNotNull(password);
+        this.snip = Objects.requireNonNull(snip);
+        this.username = Objects.requireNonNull(username);
+        this.password = Objects.requireNonNull(password);
 
         this.setIconImage(Theme.CIcon.UP_CLOUD.get().getImage());
 

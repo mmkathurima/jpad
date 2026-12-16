@@ -1,13 +1,11 @@
 package com.timestored.docs;
 
-import com.google.common.base.Preconditions;
-import com.google.common.collect.Lists;
 import com.timestored.messages.Msg;
 import com.timestored.swingxx.SwingUtils;
 import com.timestored.theme.Icon;
 import com.timestored.theme.ShortcutAction;
 import com.timestored.theme.Theme;
-import jsyntaxpane.actions.*;
+import de.sciss.syntaxpane.actions.*;
 
 import javax.swing.*;
 import javax.swing.text.DefaultEditorKit;
@@ -16,10 +14,7 @@ import java.awt.event.ActionEvent;
 import java.io.File;
 import java.io.IOException;
 import java.text.DecimalFormat;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
+import java.util.*;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -58,7 +53,7 @@ public class DocumentActions
     }
 
     public DocumentActions(OpenDocumentsModel openDocumentsModel, String defaultFiletypeExtension, Action generateDocumentationAction) {
-        this.openDocumentsModel = Preconditions.checkNotNull(openDocumentsModel);
+        this.openDocumentsModel = Objects.requireNonNull(openDocumentsModel);
         this.defaultFiletypeExtension = defaultFiletypeExtension;
 
         this.generateDocumentationAction = generateDocumentationAction;
@@ -167,7 +162,7 @@ public class DocumentActions
         }
         ;
 
-        this.fileActions = Collections.unmodifiableList(Arrays.asList(this.newFileAction, this.openFilesAction, this.openFolderAction, this.closeFileAction, this.closeAllFileAction, this.closeFolderAction, this.saveFileAction, this.saveAsFileAction));
+        this.fileActions = List.of(this.newFileAction, this.openFilesAction, this.openFolderAction, this.closeFileAction, this.closeAllFileAction, this.closeFolderAction, this.saveFileAction, this.saveAsFileAction);
 
         this.cutAction = getAction(Msg.get(Msg.Key.CUT), Theme.CIcon.EDIT_CUT, new DefaultEditorKit.CutAction(), 88);
         this.copyAction = getAction(Msg.get(Msg.Key.COPY), Theme.CIcon.EDIT_COPY, new DefaultEditorKit.CopyAction(), 67);
@@ -397,7 +392,7 @@ public class DocumentActions
     }
 
     public List<Action> getOpenRecentActions(List<String> filePaths) {
-        List<Action> r = Lists.newArrayListWithExpectedSize(filePaths.size());
+        List<Action> r = new ArrayList<>(filePaths.size());
         int i = 1;
         for (String fp : filePaths) {
             r.add(new AbstractAction(i + " " + fp) {
@@ -415,7 +410,7 @@ public class DocumentActions
     public Action openAllAction(List<String> filePaths) {
         return new AbstractAction(Msg.get(Msg.Key.OPEN_ALL_RECENT)) {
             public void actionPerformed(ActionEvent e) {
-                List<File> files = Lists.newArrayList();
+                List<File> files = new ArrayList<>();
                 for (String fp : filePaths) {
                     files.add(new File(fp));
                 }

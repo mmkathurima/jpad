@@ -1,8 +1,7 @@
 package com.timestored.sqldash.stockdb;
 
-import com.google.common.base.Preconditions;
-import com.google.common.collect.Lists;
-import com.google.common.collect.Sets;
+import java.util.Objects;
+import java.util.ArrayList;
 import com.timestored.connections.JdbcTypes;
 
 import java.text.DateFormat;
@@ -44,7 +43,7 @@ class KdbConfig
     }
 
     public Set<JdbcTypes> getSupportedJdbcTypes() {
-        return Sets.newHashSet(JdbcTypes.KDB);
+        return Collections.singleton(JdbcTypes.KDB);
     }
 
     public String getExistingTablesSql() {
@@ -122,9 +121,7 @@ class KdbConfig
     }
 
     private ArrayList<String> toList(StringBuilder sb) {
-        ArrayList<String> r = Lists.newArrayListWithCapacity(1);
-        r.add(sb.toString());
-        return r;
+        return new ArrayList<>(Collections.singletonList(sb.toString()));
     }
 
     private void appendDoubleCols(StringBuilder sb, String[] c1) {
@@ -152,11 +149,11 @@ class KdbConfig
     }
 
     public String getSelectAdjPriceHistorySql(String sym) {
-        return "select date,adjClose from ohlc where sym=`" + Preconditions.checkNotNull(sym);
+        return "select date,adjClose from ohlc where sym=`" + Objects.requireNonNull(sym);
     }
 
     public String getOhlcSQL(String sym, int pastDays) {
-        return "select from ohlc where sym=`" + Preconditions.checkNotNull(sym) + ",date>.z.d-" + pastDays;
+        return "select from ohlc where sym=`" + Objects.requireNonNull(sym) + ",date>.z.d-" + pastDays;
     }
 
     public String getMarketCapVolSQL() {

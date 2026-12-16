@@ -1,9 +1,9 @@
 package com.timestored.sqldash.model;
 
-import com.google.common.base.Joiner;
 import com.timestored.connections.JdbcTypes;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 public class QueryTranslator {
     public static final char ARGW = '$';
@@ -37,18 +37,18 @@ public class QueryTranslator {
         String t = isKDB ? ";" : ",";
 
         if (v instanceof List) {
-            List<?> l = (List) v;
+            List<String> l = ((List<?>) v).stream().map(String::valueOf).collect(Collectors.toList());
             if (isAllNumbers(l)) {
                 if (isKDB && l.size() == 1) {
-                    r = "(enlist " + Joiner.on(t).join(l) + ")";
+                    r = "(enlist " + String.join(t, l) + ")";
                 } else {
-                    r = "(" + Joiner.on(t).join(l) + ")";
+                    r = "(" + String.join(t, l) + ")";
                 }
             } else {
 
                 StringBuilder sb = new StringBuilder("(");
                 if (l.size() == 1 && isKDB) {
-                    sb.append("enlist ").append(wrapString(jdbcType, "" + l.get(0)));
+                    sb.append("enlist ").append(wrapString(jdbcType, l.get(0)));
                 } else {
                     boolean firstEntry = true;
                     for (Object o : l) {

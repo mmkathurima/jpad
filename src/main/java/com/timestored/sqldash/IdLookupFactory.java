@@ -5,7 +5,7 @@ import bibliothek.gui.dock.DockFactory;
 import bibliothek.gui.dock.perspective.PerspectiveElement;
 import bibliothek.gui.dock.station.support.PlaceholderStrategy;
 import bibliothek.util.xml.XElement;
-import com.google.common.base.Preconditions;
+import java.util.Objects;
 
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
@@ -19,7 +19,7 @@ public abstract class IdLookupFactory
     private final String factoryId;
 
     public IdLookupFactory(String factoryId) {
-        this.factoryId = Preconditions.checkNotNull(factoryId);
+        this.factoryId = Objects.requireNonNull(factoryId);
     }
 
     public String getID() {

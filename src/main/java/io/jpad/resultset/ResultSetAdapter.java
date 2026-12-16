@@ -1,8 +1,7 @@
 package io.jpad.resultset;
 
-import com.google.common.collect.Lists;
-import com.google.common.collect.Maps;
-import com.google.common.primitives.*;
+import java.lang.reflect.InvocationTargetException;
+import java.util.ArrayList;
 import com.timestored.sqldash.chart.SimpleResultSet;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -17,6 +16,8 @@ import java.sql.SQLException;
 import java.util.*;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import java.util.stream.Collectors;
+import java.util.stream.StreamSupport;
 
 public enum ResultSetAdapter
         implements Processor {
@@ -88,7 +89,7 @@ public enum ResultSetAdapter
 
         Method[] methods = pomclass.getMethods();
 
-        Map<String, Object> map = Maps.newHashMap();
+        Map<String, Object> map = new HashMap<>();
 
         try {
 
@@ -104,7 +105,7 @@ public enum ResultSetAdapter
                 }
             }
         } catch (IllegalAccessException | IllegalArgumentException |
-                 java.lang.reflect.InvocationTargetException e) {
+                 InvocationTargetException e) {
         }
 
         try {
@@ -131,12 +132,7 @@ public enum ResultSetAdapter
 
     private static Collection<Integer> asList(int[] v) {
 
-        List<Integer> l = new ArrayList<>(v.length);
-
-        for (int a : v)
-            l.add(a);
-
-        return l;
+        return Arrays.stream(v).boxed().collect(Collectors.toCollection(() -> new ArrayList<>(v.length)));
     }
 
     private static <T> KeyedResultSet rs(String colName, Collection<T> c) {
@@ -150,25 +146,25 @@ public enum ResultSetAdapter
             return rs("int[]", asList((int[]) o));
 
         if (o instanceof long[])
-            return rs("long[]", Longs.asList((long[]) o));
+            return rs("long[]", Arrays.asList((long[]) o));
 
         if (o instanceof short[])
-            return rs("short[]", Shorts.asList((short[]) o));
+            return rs("short[]", Arrays.asList((short[]) o));
 
         if (o instanceof double[])
-            return rs("double[]", Doubles.asList((double[]) o));
+            return rs("double[]", Arrays.asList((double[]) o));
 
         if (o instanceof float[])
-            return rs("float[]", Floats.asList((float[]) o));
+            return rs("float[]", Arrays.asList((float[]) o));
 
         if (o instanceof boolean[])
-            return rs("boolean[]", Booleans.asList((boolean[]) o));
+            return rs("boolean[]", Arrays.asList((boolean[]) o));
 
         if (o instanceof byte[])
-            return rs("byte[]", Bytes.asList((byte[]) o));
+            return rs("byte[]", Arrays.asList((byte[]) o));
 
         if (o instanceof char[])
-            return rs("char[]", Chars.asList((char[]) o));
+            return rs("char[]", Arrays.asList((char[]) o));
 
         return null;
     }
@@ -228,7 +224,7 @@ public enum ResultSetAdapter
                     rs = new SimpleCollectionResultSet<>(colName, c);
                 } else {
 
-                    rs = this.getRS(Lists.newArrayList(c), oClassName, INSTANCE, depth);
+                    rs = this.getRS(StreamSupport.stream(c.spliterator(), false).collect(Collectors.toList()), oClassName, INSTANCE, depth);
                 }
             } else if (o instanceof Map) {
 
@@ -304,7 +300,7 @@ public enum ResultSetAdapter
 
         Class<?> typ = CollectionUtils.getType(c);
 
-        List<Map<String, Object>> fieldsToValues = Lists.newArrayList();
+        List<Map<String, Object>> fieldsToValues = new ArrayList<>();
 
         boolean allObjectsHaveMoreThanJustToString = true;
 

@@ -1,9 +1,5 @@
 package com.timestored.sqldash.stockdb;
 
-import com.google.common.base.Joiner;
-import com.google.common.base.Preconditions;
-import com.google.common.collect.Lists;
-import com.google.common.collect.Sets;
 import com.timestored.connections.ServerConfig;
 
 import java.io.IOException;
@@ -16,12 +12,13 @@ import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import java.util.stream.Collectors;
 
 public class FinanceDataDemo {
     private static final int PAUSE = 10000;
     private static final Logger LOG = Logger.getLogger(FinanceDataDemo.class.getName());
     private static final Random r = new Random();
-    private static final Set<String> myStocks = Sets.newHashSet("MMM,AXP,T,BA,CAT,CVX,IBM,JPM,MCD,NKE,DIS,V".split(","));
+    private static final Set<String> myStocks = Set.of("MMM", "AXP", "T", "BA", "CAT", "CVX", "IBM", "JPM", "MCD", "NKE", "DIS", "V");
     private final DBConfig demoConfig;
     private final DateFormat dateFormat = new SimpleDateFormat("HH:mm:ss");
     private final ServerConfig serverConfig;
@@ -31,8 +28,8 @@ public class FinanceDataDemo {
     private List<BidAsk> latestBidAsk = Collections.emptyList();
 
     FinanceDataDemo(DBConfig config, ServerConfig serverConfig) throws ClassNotFoundException {
-        this.demoConfig = Preconditions.checkNotNull(config);
-        this.serverConfig = Preconditions.checkNotNull(serverConfig);
+        this.demoConfig = Objects.requireNonNull(config);
+        this.serverConfig = Objects.requireNonNull(serverConfig);
         Class.forName(serverConfig.getJdbcType().getDriver());
     }
 
@@ -48,8 +45,9 @@ public class FinanceDataDemo {
 
         Runnable r = new Runnable() {
             public void run() {
-                Sets.SetView<String> stocks = Sets.union(myStocks, StockFetcher.packedTickers);
-                FinanceDataDemo.this.runn(stocks);
+                Set<String> union = new HashSet<>(myStocks);
+                union.addAll(StockFetcher.packedTickers);
+                FinanceDataDemo.this.runn(union);
             }
         };
         this.t = new Thread(r);
@@ -76,18 +74,18 @@ public class FinanceDataDemo {
     }
 
     private void runn(Collection<String> stocks) {
-        List<String> sl = Lists.newArrayList(stocks);
+        List<String> sl = new ArrayList<>(stocks);
         Collections.sort(sl);
         List<Stock> rs = Collections.emptyList();
-        Set<String> ohlcSymsFetched = Sets.newHashSet();
+        Set<String> ohlcSymsFetched = new HashSet<>();
 
-        this.latestBidAsk = Lists.newArrayList();
+        this.latestBidAsk = new ArrayList<>();
 
         try {
             try {
-                this.log("Fetching stock static data for: " + Joiner.on(',').join(sl));
+                this.log("Fetching stock static data for: " + String.join(",", sl));
                 try {
-                    rs = StockFetcher.getStock(Lists.newArrayList(sl));
+                    rs = StockFetcher.getStock(sl);
                 } catch (IOException ioe) {
                 }
 
@@ -139,15 +137,10 @@ public class FinanceDataDemo {
     }
 
     private void sendFirstFakeLivePrice(String sym, List<OHLCDataPoint> ohlcPrices) throws SQLException {
-        List<OHLCDataPoint> a = Lists.newArrayList(ohlcPrices);
-        a.sort(new Comparator<>() {
-            public int compare(OHLCDataPoint o, OHLCDataPoint p) {
-                return o.getDate().compareTo(p.getDate());
-            }
-        });
+        List<OHLCDataPoint> a = ohlcPrices.stream().sorted(Comparator.comparing(OHLCDataPoint::getDate)).collect(Collectors.toList());
         double val = a.get(a.size() - 1).getClose();
         BidAsk ba = new BidAsk(sym, new Date(), val, val);
-        this.send(this.demoConfig.toLiveInserts(Lists.newArrayList(ba)));
+        this.send(this.demoConfig.toLiveInserts(Collections.singletonList(ba)));
         this.latestBidAsk.add(ba);
     }
 

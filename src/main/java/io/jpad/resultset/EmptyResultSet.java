@@ -1,8 +1,9 @@
 package io.jpad.resultset;
 
-import com.google.common.base.Preconditions;
-import com.google.common.collect.Lists;
+import java.util.Objects;
+import java.util.ArrayList;
 import com.timestored.sqldash.chart.BaseResultSet;
+import org.apache.commons.lang3.Validate;
 
 import java.sql.ResultSetMetaData;
 import java.util.Arrays;
@@ -24,13 +25,13 @@ public class EmptyResultSet
 
     EmptyResultSet(String caption, int keyColumns, String... colNames) {
 
-        this.caption = Preconditions.checkNotNull(caption);
+        this.caption = Objects.requireNonNull(caption);
 
-        Preconditions.checkArgument((keyColumns >= 0 && keyColumns < colNames.length));
+        Validate.isTrue(keyColumns >= 0 && keyColumns < colNames.length);
 
         this.keyColumns = keyColumns;
 
-        List<Integer> types = Arrays.stream(colNames).map(c -> 12).collect(Collectors.toCollection(() -> Lists.newArrayListWithCapacity(colNames.length)));
+        List<Integer> types = Arrays.stream(colNames).map(c -> 12).collect(Collectors.toCollection(() -> new ArrayList<>(colNames.length)));
 
         this.rsmd = new SimpleResultSetMetaData(Arrays.asList(colNames), types);
     }

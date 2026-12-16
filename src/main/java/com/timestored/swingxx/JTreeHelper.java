@@ -1,7 +1,7 @@
 package com.timestored.swingxx;
 
-import com.google.common.base.Preconditions;
-import com.google.common.collect.Sets;
+import java.util.HashSet;
+import java.util.Objects;
 
 import javax.swing.JTree;
 import javax.swing.tree.DefaultMutableTreeNode;
@@ -35,8 +35,8 @@ public class JTreeHelper {
     }
 
     public static void setFolderExpansions(JTree tree, Set<String> curExpandedFolders) {
-        Preconditions.checkNotNull(tree);
-        Preconditions.checkNotNull(curExpandedFolders);
+        Objects.requireNonNull(tree);
+        Objects.requireNonNull(curExpandedFolders);
         if (curExpandedFolders.size() > 0) {
             for (int row = tree.getRowCount(); row >= 0; row--) {
                 TreePath path = tree.getPathForRow(row);
@@ -58,7 +58,7 @@ public class JTreeHelper {
     }
 
     public static Set<String> getExpandedFolders(JTree tree) {
-        Set<String> curExpandedFolders = Sets.newHashSet();
+        Set<String> curExpandedFolders = new HashSet<>();
         if (tree != null) {
             for (int row = tree.getRowCount(); row >= 0; row--) {
                 TreePath path = tree.getPathForRow(row);

@@ -1,6 +1,6 @@
 package io.jpad;
 
-import com.google.common.base.Preconditions;
+import java.util.Objects;
 import com.timestored.theme.Theme;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -18,7 +18,7 @@ public enum ErrorLevel {
     private final Color color;
 
     ErrorLevel(Theme.CIcon cIcon, Color color) {
-        this.cIcon = Preconditions.checkNotNull(cIcon);
+        this.cIcon = Objects.requireNonNull(cIcon);
         this.color = color;
     }
 

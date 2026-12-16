@@ -1,6 +1,6 @@
 package com.timestored.sqldash.chart;
 
-import com.google.common.base.MoreObjects;
+import org.apache.commons.lang3.builder.ToStringBuilder;
 import net.jcip.annotations.Immutable;
 
 @Immutable
@@ -28,7 +28,7 @@ class ExampleView {
     }
 
     public String toString() {
-        return MoreObjects.toStringHelper(this).add("name", this.name).add("description", this.description).add("testCase", this.testCase).toString();
+        return new ToStringBuilder(this).append("name", this.name).append("description", this.description).append("testCase", this.testCase).toString();
     }
 }
 

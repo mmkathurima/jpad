@@ -1,7 +1,5 @@
 package com.timestored.sqldash.chart;
 
-import com.google.common.base.Joiner;
-import com.google.common.collect.ImmutableList;
 import com.timestored.connections.JdbcTypes;
 import com.timestored.sqldash.theme.DBIcons;
 import com.timestored.theme.Icon;
@@ -13,6 +11,7 @@ import org.jfree.chart.plot.XYPlot;
 import org.jfree.data.xy.DefaultXYZDataset;
 
 import java.awt.Component;
+import java.util.Collections;
 import java.util.List;
 
 enum BubbleChartViewStrategy
@@ -47,17 +46,17 @@ enum BubbleChartViewStrategy
     }
 
     public String getFormatExplainationHtml() {
-        return "<ol><li>" + Joiner.on("</li><li>").join(FORMATA) + "</li></ol>";
+        return "<ol><li>" + String.join("</li><li>", FORMATA) + "</li></ol>";
     }
 
     public String getFormatExplaination() {
-        return Joiner.on("\r\n").join(FORMATA);
+        return String.join("\r\n", FORMATA);
     }
 
     public List<ExampleView> getExamples() {
         ExampleView ev = new ExampleView("Single series", "The three columns are used for x-axis,y-axis and size respectively. Notice the GdpPerCapita column has been divided to make it similar sized to the othercolumns so that the bubbles are a sensible size.", ExampleTestCases.COUNTRY_STATS_ADJUSTED_POP);
 
-        return ImmutableList.of(ev);
+        return Collections.singletonList(ev);
     }
 
     public String getQueryEg(JdbcTypes jdbcType) {

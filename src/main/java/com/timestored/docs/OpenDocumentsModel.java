@@ -1,7 +1,9 @@
 package com.timestored.docs;
 
-import com.google.common.base.MoreObjects;
-import com.google.common.base.Preconditions;
+import org.apache.commons.lang3.builder.ToStringBuilder;
+import org.apache.commons.lang3.builder.ToStringBuilder;
+
+import java.util.Objects;
 
 import java.awt.KeyEventDispatcher;
 import java.awt.KeyboardFocusManager;
@@ -81,7 +83,7 @@ public class OpenDocumentsModel {
     }
 
     public Document openDocument(String filepath) throws IOException {
-        Preconditions.checkNotNull(filepath);
+        Objects.requireNonNull(filepath);
         return this.openDocument(new File(filepath));
     }
 
@@ -229,7 +231,7 @@ public class OpenDocumentsModel {
     public void setSelectedFolder(File selectedFolder) {
         LOG.info("setSelectedFolder: " + selectedFolder);
 
-        boolean noChange = (java.util.Objects.equals(selectedFolder, this.selectedFolder));
+        boolean noChange = (Objects.equals(selectedFolder, this.selectedFolder));
 
         if (!noChange) {
             if (selectedFolder == null || selectedFolder.isDirectory()) {
@@ -257,7 +259,7 @@ public class OpenDocumentsModel {
     }
 
     public String toString() {
-        return MoreObjects.toStringHelper(this).add("documentsSize", this.documents.size()).add("selectedDocument", this.selectedDocument).add("listenersSize", this.listeners.size()).toString();
+        return new ToStringBuilder(this).append("documentsSize", this.documents.size()).append("selectedDocument", this.selectedDocument).append("listenersSize", this.listeners.size()).toString();
     }
 
     public void insertSelectedText(String text) {

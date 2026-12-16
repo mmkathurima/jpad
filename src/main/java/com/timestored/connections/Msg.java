@@ -1,8 +1,5 @@
 package com.timestored.connections;
 
-import com.google.common.collect.Maps;
-import com.google.common.collect.Sets;
-
 import java.util.*;
 
 class Msg {
@@ -30,8 +27,8 @@ class Msg {
         return true;
     }
 
-    static Set<String> getSuperfluosResourceBundleEntries() {
-        Set<String> extraKeys = Sets.newHashSet();
+    static Set<String> getSuperfluousResourceBundleEntries() {
+        Set<String> extraKeys = new HashSet<>();
         Enumeration<String> keys = rb.getKeys();
         while (keys.hasMoreElements()) {
             String k = keys.nextElement();
@@ -45,7 +42,7 @@ class Msg {
     public enum Key {
         HOST, DATABASE, USERNAME, PASSWORD, ADD, SAVE, DELETE, CANCEL, PORT;
 
-        private static final Map<String, Key> lookup = Maps.newHashMap();
+        private static final Map<String, Key> lookup = new HashMap<>();
 
         static {
             for (Key k : values()) lookup.put(k.toString(), k);

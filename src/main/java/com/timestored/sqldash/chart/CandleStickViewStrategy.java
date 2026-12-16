@@ -1,8 +1,6 @@
 package com.timestored.sqldash.chart;
 
-import com.google.common.base.Joiner;
-import com.google.common.base.Preconditions;
-import com.google.common.collect.ImmutableList;
+import java.util.Objects;
 import com.timestored.connections.JdbcTypes;
 import com.timestored.sqldash.theme.DBIcons;
 import com.timestored.theme.Icon;
@@ -154,7 +152,7 @@ public enum CandleStickViewStrategy
     }
 
     public UpdateableView getView(ChartTheme theme) {
-        Preconditions.checkNotNull(theme);
+        Objects.requireNonNull(theme);
 
         return new HardRefreshUpdateableView(new HardRefreshUpdateableView.ViewGetter() {
 
@@ -239,7 +237,7 @@ public enum CandleStickViewStrategy
         testCase = new TestCase(name, resultSetOnlyHighLow, "{ c:55+2*til 30; ([] t:raze 2014.03.17+(7*til 6)+\\:til 5; high:c+30; low:c-20) }[]");
         ExampleView onlyHighLowEV = new ExampleView(name, description, testCase);
 
-        return ImmutableList.of(fullColEV, noVolColEV, onlyHighLowEV);
+        return List.of(fullColEV, noVolColEV, onlyHighLowEV);
     }
 
     public String getQueryEg(JdbcTypes jdbcType) {
@@ -247,11 +245,11 @@ public enum CandleStickViewStrategy
     }
 
     public String getFormatExplainationHtml() {
-        return "<ol><li>" + Joiner.on("</li><li>").join(FORMATA) + "</li></ol>";
+        return "<ol><li>" + String.join("</li><li>", FORMATA) + "</li></ol>";
     }
 
     public String getFormatExplaination() {
-        return Joiner.on("\r\n").join(FORMATA);
+        return String.join("\r\n", FORMATA);
     }
 
     public Component getControlPanel() {

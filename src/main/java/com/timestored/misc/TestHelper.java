@@ -1,11 +1,12 @@
 package com.timestored.misc;
 
-import com.google.common.io.Files;
 import com.timestored.swingxx.SaveableFrame;
 import org.junit.Assert;
 
 import java.awt.Component;
 import java.io.*;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
 public class TestHelper {
     private static final int DEFAULT_WIDTH = 400;
@@ -15,7 +16,7 @@ public class TestHelper {
     public static String getOutDir() throws IOException {
         System.out.println((new File(".")).getAbsolutePath());
 
-        Files.createParentDirs(new File(TEST_OUTPUT_DIR + File.separator + "a.txt"));
+        Files.createDirectories(Path.of(TEST_OUTPUT_DIR));
         return TEST_OUTPUT_DIR;
     }
 

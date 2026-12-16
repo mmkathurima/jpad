@@ -1,16 +1,12 @@
 package com.timestored.sqldash.stockdb;
 
-import com.google.common.base.Joiner;
-import com.google.common.base.Preconditions;
-import com.google.common.collect.Lists;
-import com.google.common.collect.Sets;
+import java.util.*;
+
 import com.timestored.connections.JdbcTypes;
 
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
-import java.util.List;
-import java.util.Set;
 
 class H2DBConfig
         implements DBConfig {
@@ -41,12 +37,11 @@ class H2DBConfig
     public List<String> toInserts(String sym, List<OHLCDataPoint> dataPoints) {
         StringBuilder sb = new StringBuilder();
         DateFormat df = new SimpleDateFormat("yyyy-MM-dd");
-        List<String> r = Lists.newArrayListWithExpectedSize(dataPoints.size());
+        List<String> r = new ArrayList<>(dataPoints.size());
 
         for (OHLCDataPoint dp : dataPoints) {
             sb.append("INSERT INTO ohlc(sym,date,open,high,low,close,volume,adjClose) VALUES(");
-            Joiner.on(",").appendTo(sb, "'" + sym + "'", "'" + df.format(dp.getDate()) + "'", toS(dp.getOpen()), toS(dp.getHigh()), toS(dp.getLow()), toS(dp.getClose()), toS(dp.getVol()), toS(dp.getAdjClose()));
-
+            sb.append(String.join(",", "'" + sym + "'", "'" + df.format(dp.getDate()) + "'", toS(dp.getOpen()), toS(dp.getHigh()), toS(dp.getLow()), toS(dp.getClose()), toS(dp.getVol()), toS(dp.getAdjClose())));
             r.add(sb.append(");").toString());
             sb.setLength(0);
         }
@@ -54,12 +49,11 @@ class H2DBConfig
     }
 
     public List<String> toInserts(List<Stock> stocks) {
-        List<String> r = Lists.newArrayListWithExpectedSize(stocks.size());
+        List<String> r = new ArrayList<>(stocks.size());
         StringBuilder sb = new StringBuilder();
         for (Stock s : stocks) {
             sb.append("INSERT INTO stock(sym,name,price,volume,pe,eps,week52low,week52high,daylow,dayhigh,movingav50day,marketcap) VALUES(");
-            Joiner.on(",").appendTo(sb, "'" + s.getSymbol() + "'", "'" + s.getName().replace("'", "''") + "'", toS(s.getPrice()), toS(s.getVolume()), toS(s.getPe()), toS(s.getEps()), toS(s.getWeek52low()), toS(s.getWeek52high()), toS(s.getDaylow()), toS(s.getDayhigh()), toS(s.getMovingav50day()), toS(s.getMarketcap()));
-
+            sb.append(String.join(",", "'" + s.getSymbol() + "'", "'" + s.getName().replace("'", "''") + "'", toS(s.getPrice()), toS(s.getVolume()), toS(s.getPe()), toS(s.getEps()), toS(s.getWeek52low()), toS(s.getWeek52high()), toS(s.getDaylow()), toS(s.getDayhigh()), toS(s.getMovingav50day()), toS(s.getMarketcap())));
             r.add(sb.append(");").toString());
             sb.setLength(0);
         }
@@ -67,13 +61,12 @@ class H2DBConfig
     }
 
     public List<String> toLiveInserts(List<BidAsk> quotes) {
-        List<String> r = Lists.newArrayListWithExpectedSize(quotes.size());
+        List<String> r = new ArrayList<>(quotes.size());
         StringBuilder sb = new StringBuilder();
         DateFormat df = new SimpleDateFormat("HH:mm:ss.SSS");
         for (BidAsk ba : quotes) {
             sb.append("INSERT INTO quote(sym,time,bid,ask) VALUES(");
-            Joiner.on(",").appendTo(sb, "'" + ba.getSym() + "'", "'" + df.format(ba.getTime()) + "'", toS(ba.getBid()), toS(ba.getAsk()));
-
+            sb.append(String.join(",", "'" + ba.getSym() + "'", "'" + df.format(ba.getTime()) + "'", toS(ba.getBid()), toS(ba.getAsk())));
             r.add(sb.append(");").toString());
             sb.setLength(0);
         }
@@ -89,7 +82,7 @@ class H2DBConfig
     }
 
     public List<String> getInitSql() {
-        ArrayList<String> r = Lists.newArrayList();
+        ArrayList<String> r = new ArrayList<>();
         final String NN = " NOT NULL,\r\n\t";
 
         r.add(getDropTab("ohlc"));
@@ -115,15 +108,15 @@ class H2DBConfig
     }
 
     public String getTableCountSql(String tab) {
-        return "SELECT COUNT(*) FROM " + Preconditions.checkNotNull(tab) + ";";
+        return "SELECT COUNT(*) FROM " + Objects.requireNonNull(tab) + ";";
     }
 
     public String getSelectAdjPriceHistorySql(String sym) {
-        return "select date,adjClose from ohlc where sym='" + Preconditions.checkNotNull(sym) + "'";
+        return "select date,adjClose from ohlc where sym='" + Objects.requireNonNull(sym) + "'";
     }
 
     public String getOhlcSQL(String sym, int pastDays) {
-        return "select * from ohlc where sym='" + Preconditions.checkNotNull(sym) + "' AND (date > CURDATE()-" + pastDays + ")";
+        return "select * from ohlc where sym='" + Objects.requireNonNull(sym) + "' AND (date > CURDATE()-" + pastDays + ")";
     }
 
     public String getStockEpsSQL() {
@@ -139,7 +132,7 @@ class H2DBConfig
     }
 
     public Set<JdbcTypes> getSupportedJdbcTypes() {
-        return Sets.newHashSet(JdbcTypes.H2);
+        return Collections.singleton(JdbcTypes.H2);
     }
 }
 

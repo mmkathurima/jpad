@@ -1,10 +1,10 @@
 package io.jpad.resultset;
 
-import com.google.common.base.Preconditions;
-import com.google.common.collect.Lists;
 import com.timestored.sqldash.chart.BaseResultSet;
 
 import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.StreamSupport;
 
 abstract class CollectionResultSet<T>
         extends BaseResultSet {
@@ -12,8 +12,7 @@ abstract class CollectionResultSet<T>
     protected int i;
 
     public CollectionResultSet(Iterable<T> c) {
-
-        this.l = Lists.newArrayList((Iterable) Preconditions.checkNotNull(c));
+        this.l = StreamSupport.stream(c.spliterator(), false).collect(Collectors.toList());
     }
 
     public boolean next() {

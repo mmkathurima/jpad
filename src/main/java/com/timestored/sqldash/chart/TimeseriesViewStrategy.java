@@ -1,7 +1,5 @@
 package com.timestored.sqldash.chart;
 
-import com.google.common.base.Joiner;
-import com.google.common.collect.ImmutableList;
 import com.timestored.connections.JdbcTypes;
 import com.timestored.theme.Icon;
 import com.timestored.theme.Theme;
@@ -19,6 +17,7 @@ import java.sql.Date;
 import java.sql.ResultSet;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
+import java.util.Collections;
 import java.util.List;
 
 public enum TimeseriesViewStrategy
@@ -85,7 +84,7 @@ public enum TimeseriesViewStrategy
     }
 
     public String getFormatExplainationHtml() {
-        return "<ol><li>" + Joiner.on("</li><li>").join(FORMATA) + "</li></ol>";
+        return "<ol><li>" + String.join("</li><li>", FORMATA) + "</li></ol>";
     }
 
     public Icon getIcon() {
@@ -109,11 +108,11 @@ public enum TimeseriesViewStrategy
         Object[] colValues = {dt, KdbFunctions.cos(a), KdbFunctions.sin(a)};
         ResultSet resultSet = new SimpleResultSet(colNames, colValues);
         ExampleView sineEV = new ExampleView(name, description, new TestCase(name, resultSet, "([] dt:2013.01.01+til 21; cosineWave:cos a; \r\n\t sineWave:sin a:0.6*til 21)"));
-        return ImmutableList.of(sineEV);
+        return Collections.singletonList(sineEV);
     }
 
     public String getFormatExplaination() {
-        return Joiner.on("\r\n").join(FORMATA);
+        return String.join("\r\n", FORMATA);
     }
 
     public Component getControlPanel() {

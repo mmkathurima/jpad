@@ -1,6 +1,6 @@
 package io.jpad.model;
 
-import com.google.common.collect.Lists;
+import java.util.ArrayList;
 
 import java.io.File;
 import java.util.Enumeration;
@@ -16,7 +16,7 @@ public class ClassFinder {
 
     public static <T> List<Class<T>> findClasses(Predicate<String> filter, Class<T> interfaceWanted) {
 
-        List<Class<T>> instances = Lists.newArrayList();
+        List<Class<T>> instances = new ArrayList<>();
 
         findClasses(new Visitor<>() {
 

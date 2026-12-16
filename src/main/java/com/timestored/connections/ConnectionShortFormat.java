@@ -1,15 +1,17 @@
 package com.timestored.connections;
 
-import com.google.common.base.Preconditions;
+import org.apache.commons.lang3.Validate;
+
+import java.util.Objects;
 
 import java.util.*;
 
 public class ConnectionShortFormat {
     public static List<ParseResult> parse(String serverEntries, JdbcTypes defaultServerType, JdbcTypes[] permittedJdbcTypes) {
-        Preconditions.checkNotNull(defaultServerType);
-        Preconditions.checkNotNull(permittedJdbcTypes);
+        Objects.requireNonNull(defaultServerType);
+        Objects.requireNonNull(permittedJdbcTypes);
         Set<JdbcTypes> permittedTypes = new HashSet<>(Arrays.asList(permittedJdbcTypes));
-        Preconditions.checkArgument(permittedTypes.contains(defaultServerType));
+        Validate.isTrue(permittedTypes.contains(defaultServerType));
 
         String[] serverLines = serverEntries.split("\n");
         List<ParseResult> r = new ArrayList<>(serverLines.length);
@@ -128,7 +130,7 @@ public class ConnectionShortFormat {
         private ParseResult(String originalLine, ServerConfig serverConfig, String error) {
             this.serverConfig = serverConfig;
             this.report = error;
-            this.originalLine = Preconditions.checkNotNull(originalLine);
+            this.originalLine = Objects.requireNonNull(originalLine);
         }
     }
 }

@@ -1,19 +1,17 @@
 package io.jpad;
 
-import com.google.common.io.Files;
 import com.timestored.sqldash.ChartParams;
 import joptsimple.OptionParser;
 import joptsimple.OptionSet;
 
-import java.io.File;
-import java.io.IOException;
-import java.io.PrintStream;
-import java.nio.charset.Charset;
+import java.io.*;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 public class JPadParams {
     private static final OptionParser parser = getParser();
@@ -83,7 +81,10 @@ public class JPadParams {
         } else if (args.length > 0 && args[0] != null) {
             File file = new File(args[0]);
             if (file.exists() && file.isFile() && file.canRead()) {
-                code = Files.toString(file, Charset.defaultCharset());
+                try (FileReader fr = new FileReader(file, StandardCharsets.UTF_8);
+                     BufferedReader br = new BufferedReader(fr)) {
+                    code = br.lines().collect(Collectors.joining());
+                }
             }
         }
         if (code == null) {

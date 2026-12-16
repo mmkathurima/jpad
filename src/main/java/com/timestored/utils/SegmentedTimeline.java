@@ -76,7 +76,7 @@ import java.util.*;
  * Because Timelines were created mainly for Date related axis, values are
  * represented as longs instead of doubles. In this case, the domain value is
  * just the number of milliseconds since January 1, 1970, 00:00:00 GMT as
- * defined by the getTime() method of {@link java.util.Date}.
+ * defined by the getTime() method of {@link Date}.
  * <p>
  * In this class, a segment is defined as a unit of time of fixed length.
  * Examples of segments are: days, hours, minutes, etc. The size of a segment
@@ -1304,7 +1304,7 @@ public class SegmentedTimeline implements Timeline, Cloneable, Serializable {
         }
 
         /**
-         * Returns a {@link java.util.Date} that represents the reference point
+         * Returns a {@link Date} that represents the reference point
          * for this segment.
          *
          * @return The date.

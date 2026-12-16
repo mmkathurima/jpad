@@ -1,12 +1,12 @@
 package com.timestored.sqldash.model;
 
-import com.google.common.base.Preconditions;
-import com.google.common.collect.Lists;
+import java.util.Objects;
+import java.util.ArrayList;
 import com.timestored.connections.ConnectionManager;
 import com.timestored.sqldash.ServerNameComboBox;
 import com.timestored.swingxx.SwingUtils;
 import com.timestored.theme.Theme;
-import jsyntaxpane.DefaultSyntaxKit;
+import de.sciss.syntaxpane.DefaultSyntaxKit;
 import org.jdesktop.swingx.combobox.ListComboBoxModel;
 
 import javax.swing.*;
@@ -30,7 +30,7 @@ public class QueryableEditorPanel
     private DesktopModel desktopModel;
 
     public QueryableEditorPanel(ConnectionManager connectionManager) {
-        this.connectionManager = Preconditions.checkNotNull(connectionManager);
+        this.connectionManager = Objects.requireNonNull(connectionManager);
         this.setLayout(new BorderLayout(0, 0));
         this.setBorder(BorderFactory.createTitledBorder("Query"));
 
@@ -152,7 +152,7 @@ public class QueryableEditorPanel
     private static class RefreshRateComboBoxModel
             extends ListComboBoxModel<String> {
         private static final List<String> L = new ArrayList<>();
-        private static final List<Integer> VALS = Lists.newArrayList(0, 100, 1000, 10000, 60000, -1);
+        private static final List<Integer> VALS = List.of(0, 100, 1000, 10000, 60000, -1);
 
         static {
             L.add("As Fast as Possible");

@@ -1,10 +1,10 @@
 package com.timestored.misc;
 
-import com.google.common.io.Files;
-
 import javax.swing.UIManager;
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.logging.FileHandler;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -34,7 +34,7 @@ public class AppLaunchHelper {
         try {
             String p = System.getProperty("user.home") + File.separator + folder + File.separator + "a";
 
-            Files.createParentDirs(new File(p));
+            Files.createDirectories(Path.of(p).getParent());
             FileHandler fh = new FileHandler("%h/" + folder + "/log%g.log", 1048576, 1, true);
             fh.setFormatter(new SimpleFormatter());
             Logger.getLogger("").addHandler(fh);

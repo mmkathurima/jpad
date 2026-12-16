@@ -1,6 +1,6 @@
 package com.timestored.connections;
 
-import com.google.common.base.Preconditions;
+import java.util.Objects;
 import com.timestored.misc.TextWrapper;
 import com.timestored.swingxx.ColorChooserPanel;
 import com.timestored.swingxx.SwingUtils;
@@ -62,7 +62,7 @@ public class ConnectionManagerDialog
         super(parent, "Server Properties");
         this.setIconImage(Theme.CIcon.SERVER_EDIT.get().getImage());
         this.serverName = serverName;
-        this.conMan = Preconditions.checkNotNull(connectionManager);
+        this.conMan = Objects.requireNonNull(connectionManager);
         this.jdbcTypesShown = jdbcTypesShown;
 
         this.serverConfig = null;

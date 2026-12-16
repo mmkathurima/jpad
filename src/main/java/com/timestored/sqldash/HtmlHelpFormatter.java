@@ -1,9 +1,8 @@
 package com.timestored.sqldash;
 
-import com.google.common.base.Strings;
-import com.google.common.collect.Sets;
 import joptsimple.HelpFormatter;
 import joptsimple.OptionDescriptor;
+import org.apache.commons.lang3.StringUtils;
 
 import java.util.*;
 
@@ -21,7 +20,7 @@ class HtmlHelpFormatter
             };
             TreeSet<OptionDescriptor> sorted = new TreeSet<>(comparator);
 
-            Set<String> seenCommands = Sets.newHashSet();
+            Set<String> seenCommands = new HashSet<>();
 
             for (OptionDescriptor od : options.values()) {
                 String k = this.getOptionDisplay(od);
@@ -88,14 +87,14 @@ class HtmlHelpFormatter
     private void maybeAppendOptionInfo(StringBuilder buffer, OptionDescriptor descriptor) {
         String indicator = this.extractTypeIndicator(descriptor);
         String description = descriptor.argumentDescription();
-        if (indicator != null || !Strings.isNullOrEmpty(description))
+        if (indicator != null || StringUtils.isNotBlank(description))
             this.appendOptionHelp(buffer, indicator, description, descriptor.requiresArgument());
     }
 
     private String extractTypeIndicator(OptionDescriptor descriptor) {
         String indicator = descriptor.argumentTypeIndicator();
 
-        if (!Strings.isNullOrEmpty(indicator) && !String.class.getName().equals(indicator)) {
+        if (StringUtils.isNotBlank(indicator) && !String.class.getName().equals(indicator)) {
             return indicator;
         }
 
@@ -115,7 +114,7 @@ class HtmlHelpFormatter
         if (typeIndicator != null) {
             buffer.append(typeIndicator);
         }
-        if (!Strings.isNullOrEmpty(description)) {
+        if (StringUtils.isNotBlank(description)) {
             if (typeIndicator != null) {
                 buffer.append(": ");
             }

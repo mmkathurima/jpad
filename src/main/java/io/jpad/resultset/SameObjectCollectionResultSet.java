@@ -1,6 +1,7 @@
 package io.jpad.resultset;
 
-import com.google.common.base.Preconditions;
+import java.lang.reflect.InvocationTargetException;
+import java.util.Objects;
 import com.timestored.misc.IOUtils;
 
 import java.beans.IntrospectionException;
@@ -33,7 +34,7 @@ class SameObjectCollectionResultSet<T>
 
         super(c);
 
-        this.processor = Preconditions.checkNotNull(processor);
+        this.processor = Objects.requireNonNull(processor);
 
         this.depth = depth;
 
@@ -109,7 +110,7 @@ class SameObjectCollectionResultSet<T>
 
             return this.processor.process(m.invoke(o), this.depth + 1);
         } catch (IllegalAccessException | IllegalArgumentException |
-                 java.lang.reflect.InvocationTargetException e) {
+                 InvocationTargetException e) {
 
             LOG.warning(IOUtils.toString(e));
 

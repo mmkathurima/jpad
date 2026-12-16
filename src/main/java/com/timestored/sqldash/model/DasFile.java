@@ -1,7 +1,5 @@
 package com.timestored.sqldash.model;
 
-import com.google.common.base.Preconditions;
-import com.google.common.io.CharStreams;
 import com.thoughtworks.xstream.XStream;
 import com.timestored.connections.ConnectionManager;
 import com.timestored.connections.ServerConfig;
@@ -13,8 +11,10 @@ import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import java.util.stream.Collectors;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 import java.util.zip.ZipOutputStream;
@@ -42,11 +42,7 @@ public class DasFile {
 
     public DasFile(DesktopDTO desktopDTO, List<ServerConfig> connections) {
         this.desktopDTO = desktopDTO;
-        if (connections == null) {
-            this.connections = Collections.emptyList();
-        } else {
-            this.connections = connections;
-        }
+        this.connections = Objects.requireNonNullElse(connections, Collections.emptyList());
     }
 
     public DasFile(File dasFile) throws IOException {
@@ -56,7 +52,10 @@ public class DasFile {
             ZipEntry ze;
             while ((ze = zin.getNextEntry()) != null) {
                 if (ze.getName().equals("app.xml")) {
-                    xml = CharStreams.toString(new InputStreamReader(zin, StandardCharsets.UTF_8));
+                    try (InputStreamReader isr = new InputStreamReader(zin, StandardCharsets.UTF_8);
+                         BufferedReader br = new BufferedReader(isr)) {
+                        xml = br.lines().collect(Collectors.joining());
+                    }
                 }
             }
             this.setFromXml(xml);
@@ -92,7 +91,7 @@ public class DasFile {
     }
 
     public void save(File file) throws IOException {
-        Preconditions.checkNotNull(file);
+        Objects.requireNonNull(file);
         ZipOutputStream zout = new ZipOutputStream(new BufferedOutputStream(new FileOutputStream(file)));
 
         ZipEntry entry = new ZipEntry("app.xml");

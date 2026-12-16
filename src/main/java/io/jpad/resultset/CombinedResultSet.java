@@ -1,8 +1,9 @@
 package io.jpad.resultset;
 
-import com.google.common.base.Preconditions;
-import com.google.common.collect.Lists;
+import java.util.Objects;
+import java.util.ArrayList;
 import com.timestored.sqldash.chart.BaseResultSet;
+import org.apache.commons.lang3.Validate;
 
 import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
@@ -21,11 +22,11 @@ class CombinedResultSet
 
     public CombinedResultSet(ResultSet leftRS, ResultSet rightRS, String caption) {
 
-        this.leftRS = Preconditions.checkNotNull(leftRS);
+        this.leftRS = Objects.requireNonNull(leftRS);
 
-        this.rightRS = Preconditions.checkNotNull(rightRS);
+        this.rightRS = Objects.requireNonNull(rightRS);
 
-        this.caption = Preconditions.checkNotNull(caption);
+        this.caption = Objects.requireNonNull(caption);
 
         try {
 
@@ -33,7 +34,7 @@ class CombinedResultSet
 
             rightRS.last();
 
-            Preconditions.checkArgument((leftRS.getRow() == rightRS.getRow()), "left and risghtRS have same number rows.");
+            Validate.isTrue((leftRS.getRow() == rightRS.getRow()), "left and risghtRS have same number rows.");
 
             leftRS.first();
 
@@ -47,9 +48,9 @@ class CombinedResultSet
 
             int colCount = leftMD.getColumnCount() + rightMD.getColumnCount();
 
-            List<String> colNames = Lists.newArrayListWithExpectedSize(colCount);
+            List<String> colNames = new ArrayList<>(colCount);
 
-            List<Integer> colTypes = Lists.newArrayListWithExpectedSize(colCount);
+            List<Integer> colTypes = new ArrayList<>(colCount);
 
             int i;
 
@@ -80,7 +81,6 @@ class CombinedResultSet
     }
 
     public String getCaption() {
-
         return this.caption;
     }
 

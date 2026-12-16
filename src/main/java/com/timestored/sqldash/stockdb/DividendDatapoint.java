@@ -1,6 +1,6 @@
 package com.timestored.sqldash.stockdb;
 
-import com.google.common.base.MoreObjects;
+import org.apache.commons.lang3.builder.ToStringBuilder;
 
 import java.util.Date;
 
@@ -22,7 +22,7 @@ public class DividendDatapoint {
     }
 
     public String toString() {
-        return MoreObjects.toStringHelper(this).add("date", this.date).add("div", this.div).toString();
+        return new ToStringBuilder(this).append("date", this.date).append("div", this.div).toString();
     }
 }
 

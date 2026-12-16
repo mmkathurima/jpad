@@ -3,6 +3,7 @@ package io.jpad.display;
 import com.timestored.sqldash.chart.TimeStringValuer;
 import org.jetbrains.annotations.Nullable;
 
+import java.text.DecimalFormat;
 import java.text.NumberFormat;
 import java.util.logging.Logger;
 
@@ -36,7 +37,7 @@ public class ToStringer {
             decimalPlaces = 0;
         }
 
-        if (NUM_FORMAT instanceof java.text.DecimalFormat) {
+        if (NUM_FORMAT instanceof DecimalFormat) {
 
             NUM_FORMAT.setMaximumFractionDigits(decimalPlaces);
         }

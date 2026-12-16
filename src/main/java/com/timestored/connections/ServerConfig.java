@@ -1,15 +1,15 @@
 package com.timestored.connections;
 
-import com.google.common.base.Joiner;
-import com.google.common.base.MoreObjects;
-import com.google.common.base.Objects;
-import com.google.common.base.Preconditions;
 import com.timestored.plugins.ConnectionDetails;
 import net.jcip.annotations.Immutable;
+import org.apache.commons.lang3.builder.EqualsBuilder;
+import org.apache.commons.lang3.builder.HashCodeBuilder;
+import org.apache.commons.lang3.builder.ToStringBuilder;
 
-import java.awt.Color;
+import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 @Immutable
 public class ServerConfig {
@@ -41,7 +41,7 @@ public class ServerConfig {
 
         this.database = database;
         this.color = (color == null) ? DEFAULT_COLOR : color;
-        this.host = Preconditions.checkNotNull(host);
+        this.host = Objects.requireNonNull(host);
         this.port = port;
         this.username = username;
         this.password = password;
@@ -58,12 +58,11 @@ public class ServerConfig {
             String cf = cleanFolderName(folder);
             n = ((cf.length() > 0) ? (cf + "/") : "") + n;
         } else {
-
-            n = Joiner.on("/").join(extractParts(n));
+            n = String.join("/", extractParts(n));
         }
         this.name = n;
 
-        this.jdbcType = Preconditions.checkNotNull(jdbcType);
+        this.jdbcType = Objects.requireNonNull(jdbcType);
     }
 
     public ServerConfig(String host, int port, String username, String password, String name) {
@@ -96,7 +95,7 @@ public class ServerConfig {
 
     public static String cleanFolderName(String folder) {
         List<String> folds = extractParts(folder);
-        return Joiner.on("/").join(folds);
+        return String.join("/", folds);
     }
 
     public String getName() {
@@ -147,7 +146,7 @@ public class ServerConfig {
     }
 
     public String toString() {
-        return MoreObjects.toStringHelper(this).add("name", this.name).add("username", this.username).add("host", this.host).add("port", this.port).add("cstoreType", this.jdbcType).add("database", this.database).toString();
+        return new ToStringBuilder(this).append("name", this.name).append("username", this.username).append("host", this.host).append("port", this.port).append("cstoreType", this.jdbcType).append("database", this.database).toString();
     }
 
     public String getUrl() {
@@ -159,13 +158,22 @@ public class ServerConfig {
     }
 
     public int hashCode() {
-        return Objects.hashCode(this.name, this.username, this.password, this.host, this.port, this.database, this.jdbcType, this.color);
+        return HashCodeBuilder.reflectionHashCode(this);
     }
 
     public boolean equals(Object object) {
         if (object instanceof ServerConfig) {
             ServerConfig that = (ServerConfig) object;
-            return (Objects.equal(this.name, that.name) && Objects.equal(this.username, that.username) && Objects.equal(this.password, that.password) && Objects.equal(this.host, that.host) && Objects.equal(this.port, that.port) && Objects.equal(this.getDatabase(), that.getDatabase()) && Objects.equal(this.getFolder(), that.getFolder()) && Objects.equal(this.jdbcType, that.jdbcType) && Objects.equal(this.color, that.color));
+            return new EqualsBuilder().append(this.name, that.name)
+                    .append(this.username, that.username)
+                    .append(this.password, that.password)
+                    .append(this.host, that.host)
+                    .append(this.port, that.port)
+                    .append(this.getDatabase(), that.getDatabase())
+                    .append(this.getFolder(), that.getFolder())
+                    .append(this.jdbcType, that.jdbcType)
+                    .append(this.color, that.color)
+                    .isEquals();
         }
 
         return false;

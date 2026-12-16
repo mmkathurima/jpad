@@ -1,6 +1,6 @@
 package com.timestored.sqldash.chart;
 
-import com.google.common.base.Preconditions;
+import java.util.Objects;
 import com.timestored.TimeStored;
 import com.timestored.kdb.KError;
 import com.timestored.misc.InfoLink;
@@ -32,8 +32,8 @@ public class JdbcChartPanel
     private ChartResultSet prevCRS;
 
     JdbcChartPanel(ViewStrategy viewCreator, ChartTheme theme) {
-        this.viewCreator = Preconditions.checkNotNull(viewCreator);
-        this.theme = Preconditions.checkNotNull(theme);
+        this.viewCreator = Objects.requireNonNull(viewCreator);
+        this.theme = Objects.requireNonNull(theme);
         this.updateableView = viewCreator.getView(theme);
 
         this.setLayout(new GridLayout(1, 0));
@@ -63,14 +63,14 @@ public class JdbcChartPanel
 
     public void setTheme(ChartTheme theme) {
         if (!this.theme.equals(theme)) {
-            this.theme = Preconditions.checkNotNull(theme);
+            this.theme = Objects.requireNonNull(theme);
             this.refreshGUI();
         }
     }
 
     public void setViewStrategy(ViewStrategy viewCreator) {
         if (!this.viewCreator.equals(viewCreator)) {
-            this.viewCreator = Preconditions.checkNotNull(viewCreator);
+            this.viewCreator = Objects.requireNonNull(viewCreator);
             this.refreshGUI();
         }
     }
@@ -142,7 +142,7 @@ public class JdbcChartPanel
 
     public void update(Exception e) {
         this.prevRS = null;
-        this.e = Preconditions.checkNotNull(e);
+        this.e = Objects.requireNonNull(e);
         this.prevCRS = null;
         this.refreshGUI();
     }

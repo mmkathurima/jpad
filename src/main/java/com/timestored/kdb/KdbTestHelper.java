@@ -1,6 +1,5 @@
 package com.timestored.kdb;
 
-import com.google.common.io.Files;
 import com.timestored.connections.ConnectionManager;
 import com.timestored.connections.ServerConfig;
 import com.timestored.misc.CmdRunner;
@@ -8,6 +7,7 @@ import kx.C;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.Statement;
@@ -44,7 +44,7 @@ public class KdbTestHelper {
         if (proc != null || proc_b != null) {
             throw new IllegalStateException("Q Proc already started");
         }
-        latestDir = Files.createTempDir();
+        latestDir = Files.createTempDirectory("jpad-kdb").toFile();
         proc = CmdRunner.startProc("q -p 15000", latestDir);
         proc_b = CmdRunner.startProc("q -p 15001", latestDir);
         Thread.sleep(200L);

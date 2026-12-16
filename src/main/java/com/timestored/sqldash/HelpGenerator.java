@@ -1,6 +1,6 @@
 package com.timestored.sqldash;
 
-import com.google.common.collect.Lists;
+import java.util.ArrayList;
 import com.timestored.misc.HtmlUtils;
 import com.timestored.misc.IOUtils;
 import com.timestored.sqldash.exampledb.ExampleChartDB;
@@ -46,7 +46,7 @@ public class HelpGenerator {
         File parent = new File(helpFolder, "database");
         parent.mkdir();
 
-        List<String> folderLinks = Lists.newArrayList();
+        List<String> folderLinks = new ArrayList<>();
 
         Collection<ExampleChartDB> exampleDBs = StockDBAdapter.getStockExampleChartDBs();
 

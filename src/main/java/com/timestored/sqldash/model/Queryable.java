@@ -1,6 +1,6 @@
 package com.timestored.sqldash.model;
 
-import com.google.common.base.Preconditions;
+import java.util.Objects;
 
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -39,7 +39,7 @@ public class Queryable {
     }
 
     public void setServerName(String serverName) {
-        this.serverName = Preconditions.checkNotNull(serverName);
+        this.serverName = Objects.requireNonNull(serverName);
         this.cc();
     }
 
@@ -48,7 +48,7 @@ public class Queryable {
     }
 
     public void setQuery(String query) {
-        this.query = Preconditions.checkNotNull(query);
+        this.query = Objects.requireNonNull(query);
         this.cc();
     }
 

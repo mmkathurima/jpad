@@ -1,7 +1,5 @@
 package com.timestored.command;
 
-import com.google.common.base.Preconditions;
-import com.google.common.collect.Lists;
 import com.timestored.swingxx.SwingUtils;
 
 import javax.swing.*;
@@ -9,10 +7,7 @@ import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.EventQueue;
 import java.awt.event.*;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.List;
+import java.util.*;
 import java.util.concurrent.ExecutorService;
 
 public class CommandDialog
@@ -34,7 +29,7 @@ public class CommandDialog
     }
 
     public CommandDialog(String title, CommandProvider commandProvider, ExecutorService executorService) {
-        this.executorService = Preconditions.checkNotNull(executorService);
+        this.executorService = Objects.requireNonNull(executorService);
         this.setTitle(title);
         this.setName("CodeOutlineDialog");
         this.setMinimumSize(PREF_DIMENSION);
@@ -167,7 +162,7 @@ public class CommandDialog
             }
             this.commandPanel.setCommands(r);
         } else {
-            List<Command> l = Lists.newArrayList(this.commands);
+            List<Command> l = new ArrayList<>(this.commands);
             if (l.size() > 100) {
                 l = l.subList(0, 100);
             }

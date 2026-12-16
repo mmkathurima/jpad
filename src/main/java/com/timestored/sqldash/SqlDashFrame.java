@@ -1,6 +1,6 @@
 package com.timestored.sqldash;
 
-import com.google.common.base.Preconditions;
+import java.util.Objects;
 import com.timestored.TimeStored;
 import com.timestored.connections.ConnectionManager;
 import com.timestored.connections.ConnectionManagerDialog;
@@ -47,7 +47,7 @@ public class SqlDashFrame
     private final AppActions appActions;
 
     public SqlDashFrame(AppModel appModel, List<JdbcTypes> jdbcTypesSupported) {
-        this.appModel = Preconditions.checkNotNull(appModel);
+        this.appModel = Objects.requireNonNull(appModel);
         this.jdbcTypesSupported = jdbcTypesSupported;
         this.appActions = new AppActions(appModel, this);
         this.dockingAppPanel = new DockingAppPanel("DbVisFrame", this, appModel, this.appActions);

@@ -1,9 +1,6 @@
 package com.timestored.sqldash.stockdb;
 
-import com.google.common.base.Joiner;
-import com.google.common.collect.Lists;
-import com.google.common.collect.Maps;
-import com.google.common.collect.Sets;
+import java.util.ArrayList;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -23,12 +20,12 @@ public class StockFetcher {
 
     private static final String DATE_PATTERN = "yyyy-MM-dd";
 
-    public static Set<String> packedTickers = Sets.newHashSet("AMZN", "FB", "GOOG", "MSFT", "YHOO");
+    public static Set<String> packedTickers = Set.of("AMZN", "FB", "GOOG", "MSFT", "YHOO");
 
     public static List<Stock> getStock(Collection<String> symbols) throws IOException {
-        LOG.info("get yahoo finance static data for " + Joiner.on(",").join(symbols));
+        LOG.info("get yahoo finance static data for " + String.join(",", symbols));
 
-        URL yahoo = new URL("http://finance.yahoo.com/d/quotes.csv?s=" + Joiner.on("+").join(symbols) + "&f=l1vrejkghm3j1sn");
+        URL yahoo = new URL("http://finance.yahoo.com/d/quotes.csv?s=" + String.join("+", symbols) + "&f=l1vrejkghm3j1sn");
         LOG.info("URL: " + yahoo);
         URLConnection connection = yahoo.openConnection();
         InputStream is = connection.getInputStream();
@@ -38,7 +35,7 @@ public class StockFetcher {
 
     public static List<BidAsk> getFakePrices(Set<String> syms) {
         Random r = new Random(0L);
-        List<BidAsk> res = Lists.newArrayListWithExpectedSize(syms.size());
+        List<BidAsk> res = new ArrayList<>(syms.size());
         for (String s : syms) {
             double latestBid = (r.nextFloat() * r.nextInt(200));
             double latestAsk = latestBid + r.nextFloat() * 0.05D;
@@ -144,7 +141,7 @@ public class StockFetcher {
     }
 
     public static Map<String, List<OHLCDataPoint>> getHardcodedOHLC() {
-        Map<String, List<OHLCDataPoint>> r = Maps.newHashMap();
+        Map<String, List<OHLCDataPoint>> r = new HashMap<>();
         for (String sym : packedTickers) {
             InputStream is = StockFetcher.class.getResourceAsStream(sym.toLowerCase() + ".csv");
             try {

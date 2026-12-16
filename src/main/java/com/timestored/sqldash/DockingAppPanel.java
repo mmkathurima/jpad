@@ -13,7 +13,7 @@ import bibliothek.gui.dock.event.DockFrontendAdapter;
 import bibliothek.gui.dock.event.DockStationListener;
 import bibliothek.util.xml.XElement;
 import bibliothek.util.xml.XIO;
-import com.google.common.base.Preconditions;
+import java.util.Objects;
 import com.timestored.sqldash.model.*;
 import com.timestored.theme.Theme;
 
@@ -49,9 +49,9 @@ public class DockingAppPanel
     private boolean refreshing;
 
     public DockingAppPanel(String uniqueId, JFrame parentFrame, AppModel appModel, AppActions appActions) {
-        Preconditions.checkNotNull(parentFrame);
-        this.appModel = Preconditions.checkNotNull(appModel);
-        this.appActions = Preconditions.checkNotNull(appActions);
+        Objects.requireNonNull(parentFrame);
+        this.appModel = Objects.requireNonNull(appModel);
+        this.appActions = Objects.requireNonNull(appActions);
 
         this.frontend = new DockFrontend(parentFrame);
         this.frontend.setShowHideAction(true);

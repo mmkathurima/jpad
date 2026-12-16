@@ -1,6 +1,6 @@
 package io.jpad.resultset;
 
-import com.google.common.base.Preconditions;
+import java.util.Objects;
 
 import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
@@ -19,9 +19,9 @@ class DiffObjectCollectionResultSet<T>
 
         super(c);
 
-        this.processor = Preconditions.checkNotNull(processor);
+        this.processor = Objects.requireNonNull(processor);
 
-        this.caption = Preconditions.checkNotNull(caption);
+        this.caption = Objects.requireNonNull(caption);
 
         this.depth = depth;
 

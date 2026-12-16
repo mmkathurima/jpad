@@ -1,8 +1,11 @@
 package com.timestored.sqldash.chart;
 
 import java.lang.reflect.Array;
+import java.sql.Date;
 import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
+import java.sql.Time;
+import java.sql.Timestamp;
 import java.util.Arrays;
 import java.util.Map;
 
@@ -47,11 +50,11 @@ public class SimpleResultSet
             return 7;
         if (o instanceof double[])
             return 8;
-        if (o instanceof java.sql.Date[])
+        if (o instanceof Date[])
             return 91;
-        if (o instanceof java.sql.Time[])
+        if (o instanceof Time[])
             return 92;
-        if (o instanceof java.sql.Timestamp[]) {
+        if (o instanceof Timestamp[]) {
             return 93;
         }
         return 12;

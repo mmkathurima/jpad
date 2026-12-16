@@ -1,7 +1,5 @@
 package io.jpad.scratch;
 
-import com.google.common.cache.Cache;
-import com.google.common.cache.CacheBuilder;
 import com.timestored.misc.CmdRunner;
 import io.jpad.JPadConfig;
 import io.jpad.model.CsvConverter;
@@ -15,53 +13,13 @@ import java.nio.file.Path;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.Scanner;
-import java.util.concurrent.Callable;
-import java.util.concurrent.ExecutionException;
 
 public class JPad {
-
-    private static final Cache<Object, Object> cache;
     private static final int percentageDone = 0;
     public static boolean isGUI;
 
     static {
 
-        cache = CacheBuilder.newBuilder().initialCapacity(128).maximumSize(128L).build();
-    }
-
-    public static void cacheClear(String name) {
-
-        cache.invalidate(name);
-    }
-
-    public static void cacheClearAll() {
-
-        cache.invalidateAll();
-    }
-
-    public static <T> T cache(String name, Class<T> cls, Callable<T> callable) {
-
-        Object o = cache.getIfPresent(name);
-
-        if (o != null && o.getClass().equals(cls)) {
-
-            return (T) o;
-        }
-
-        cache.invalidate(name);
-
-        try {
-
-            o = cache.get(name, callable);
-        } catch (ExecutionException e) {
-        }
-
-        if (o != null && o.getClass().equals(cls)) {
-
-            return (T) o;
-        }
-
-        return null;
     }
 
     public static String cmd(String command) throws IOException {

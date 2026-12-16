@@ -1,7 +1,6 @@
 package com.timestored.sqldash;
 
-import com.google.common.base.Joiner;
-import com.google.common.base.Preconditions;
+import java.util.Objects;
 import com.timestored.connections.JdbcTypes;
 import com.timestored.connections.ServerConfig;
 import com.timestored.sqldash.chart.BarChartViewStrategy;
@@ -10,6 +9,8 @@ import com.timestored.sqldash.chart.ViewStrategy;
 import com.timestored.sqldash.chart.ViewStrategyFactory;
 import joptsimple.OptionParser;
 import joptsimple.OptionSet;
+import org.apache.commons.lang3.Validate;
+import org.junit.Assert;
 
 import java.io.*;
 import java.util.ArrayList;
@@ -30,16 +31,16 @@ public class ChartParams {
         if (query == null || query.trim().length() < 1) {
             throw new IllegalArgumentException("Must specify sql execute statement or enter sql at console.");
         }
-        Preconditions.checkArgument((width > 0));
-        Preconditions.checkArgument((height > 0));
+        Validate.isTrue(width > 0);
+        Validate.isTrue(height > 0);
 
         this.query = query;
-        this.serverConfig = Preconditions.checkNotNull(serverConfig);
-        this.chartTheme = Preconditions.checkNotNull(chartTheme);
-        this.viewStrategy = Preconditions.checkNotNull(viewStrategy);
+        this.serverConfig = Objects.requireNonNull(serverConfig);
+        this.chartTheme = Objects.requireNonNull(chartTheme);
+        this.viewStrategy = Objects.requireNonNull(viewStrategy);
         this.width = width;
         this.height = height;
-        this.file = Preconditions.checkNotNull(file);
+        this.file = Objects.requireNonNull(file);
     }
 
     public static OptionParser getOptionParser() {
@@ -69,7 +70,7 @@ public class ChartParams {
 
         p.acceptsAll(List.of(new String[]{"s", "servertype"}), "The type of sql server being queried. Valid values include:kdb,mysql,postgres,mssql,h2.").withRequiredArg().describedAs("server_type").required().ofType(String.class);
 
-        String desc = "Set the selected chart type. Options available: " + Joiner.on(", ").join(getChartTypes());
+        String desc = "Set the selected chart type. Options available: " + String.join(", ", getChartTypes());
 
         p.acceptsAll(List.of(new String[]{"c", "chart"}), desc).withRequiredArg().describedAs("chart_type").defaultsTo("barchart");
 

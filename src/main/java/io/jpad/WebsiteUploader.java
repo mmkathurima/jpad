@@ -1,18 +1,15 @@
 package io.jpad;
 
-import com.google.common.base.Charsets;
-import com.google.common.io.CharStreams;
-import com.google.gson.Gson;
+import tools.jackson.databind.json.JsonMapper;
 
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
+import java.io.*;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 public class WebsiteUploader {
     private static final String UPLOAD_URL = "http://jpad.io/upload";
@@ -36,9 +33,9 @@ public class WebsiteUploader {
         m.put("username", username);
         m.put("password", password);
         String json = post("http://jpad.io/upload", m);
-        Gson gson = new Gson();
+        JsonMapper jsonMapper = new JsonMapper();
         System.out.println(json);
-        return gson.fromJson(json, UploadResult.class);
+        return jsonMapper.readValue(json, UploadResult.class);
     }
 
     private static String post(String websiteUrl, Map<String, Object> params) throws IOException {
@@ -61,10 +58,15 @@ public class WebsiteUploader {
         conn.setRequestProperty("Content-Type", "application/x-www-form-urlencoded");
         conn.setRequestProperty("Content-Length", String.valueOf(postDataBytes.length));
         conn.setDoOutput(true);
-        conn.getOutputStream().write(postDataBytes);
+        try (BufferedOutputStream bos = new BufferedOutputStream(conn.getOutputStream())) {
+            bos.write(postDataBytes);
+            bos.flush();
+        }
 
-        try (InputStream stream = conn.getInputStream()) {
-            return CharStreams.toString(new InputStreamReader(stream, Charsets.UTF_8));
+        try (InputStream stream = conn.getInputStream();
+             InputStreamReader isr = new InputStreamReader(stream, StandardCharsets.UTF_8);
+             BufferedReader br = new BufferedReader(isr)) {
+            return br.lines().collect(Collectors.joining());
         }
     }
 }

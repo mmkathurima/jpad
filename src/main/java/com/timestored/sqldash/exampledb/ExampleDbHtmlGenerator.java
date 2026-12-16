@@ -1,8 +1,7 @@
 package com.timestored.sqldash.exampledb;
 
-import com.google.common.base.Joiner;
-import com.google.common.base.Preconditions;
-import com.google.common.collect.Maps;
+import java.util.HashMap;
+import java.util.Objects;
 import com.timestored.connections.ConnectionManager;
 import com.timestored.connections.DBTestRunner;
 import com.timestored.connections.DBTestRunnerFactory;
@@ -11,6 +10,8 @@ import com.timestored.misc.HtmlUtils;
 import com.timestored.misc.IOUtils;
 import com.timestored.sqldash.ChartParams;
 import com.timestored.sqldash.SqlChart;
+import org.apache.commons.lang3.Validate;
+import org.junit.Assert;
 
 import java.io.File;
 import java.io.IOException;
@@ -37,7 +38,7 @@ public class ExampleDbHtmlGenerator {
 
         String html = generateHtml(exampleChartDB, charts, title, sqlFilename);
 
-        String initSql = Joiner.on("\r\n").join(exampleChartDB.getInitSQL(true));
+        String initSql = String.join("\r\n", exampleChartDB.getInitSQL(true));
         IOUtils.writeStringToFile(initSql, new File(outDir, sqlFilename));
 
         String htmlFile = HtmlUtils.getXhtmlTop(title) + html + HtmlUtils.getXhtmlBottom();
@@ -60,7 +61,7 @@ public class ExampleDbHtmlGenerator {
         sb.append("<p>").append(exampleChartDB.getDescription()).append("</p>");
         sb.append("\r\n");
 
-        String initSql = Joiner.on("\r\n").join(exampleChartDB.getInitSQL(true));
+        String initSql = String.join("\r\n", exampleChartDB.getInitSQL(true));
         if (initSql != null && initSql.trim().length() > 0) {
             sb.append("<a href='" + sqlFilename + "'>Download " + sqlFilename + "</a>");
             HtmlUtils.appendQCodeArea(sb, initSql.substring(0, Math.min(initSql.length(), 1000)));
@@ -97,7 +98,7 @@ public class ExampleDbHtmlGenerator {
     }
 
     private static Map<String, ExampleChartQuery> generate(File parentFolder, ExampleChartDB exampleChartDB) throws SQLException, IOException {
-        Preconditions.checkArgument(parentFolder.isDirectory());
+        Validate.isTrue(parentFolder.isDirectory());
 
         DBTestRunner dbRunner = DBTestRunnerFactory.getDbRunner(exampleChartDB.getDbType());
         if (dbRunner == null) {
@@ -106,7 +107,7 @@ public class ExampleDbHtmlGenerator {
         ConnectionManager connMan = dbRunner.start();
         ServerConfig sc = dbRunner.getServerConfig();
 
-        Map<String, ExampleChartQuery> generatedCharts = Maps.newHashMap();
+        Map<String, ExampleChartQuery> generatedCharts = new HashMap<>();
 
         try {
             for (String initSql : exampleChartDB.getInitSQL(false)) {

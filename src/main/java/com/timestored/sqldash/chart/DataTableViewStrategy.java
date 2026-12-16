@@ -1,6 +1,5 @@
 package com.timestored.sqldash.chart;
 
-import com.google.common.collect.ImmutableList;
 import com.timestored.connections.JdbcTypes;
 import com.timestored.swingxx.SaveTableMouseAdapter;
 import com.timestored.theme.Icon;
@@ -22,6 +21,7 @@ import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Vector;
 
@@ -36,7 +36,7 @@ public class DataTableViewStrategy
     static {
         ExampleView ev3 = new ExampleView("Many Columned Table", "All rows/columns will be shown as a plain table.", ExampleTestCases.COUNTRY_STATS);
 
-        EXAMPLES = ImmutableList.of(ev3);
+        EXAMPLES = Collections.singletonList(ev3);
     }
 
     private final boolean debugView;

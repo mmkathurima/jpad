@@ -1,6 +1,6 @@
 package com.timestored.connections;
 
-import com.google.common.base.Preconditions;
+import java.util.Objects;
 import com.timestored.plugins.DatabaseAuthenticationService;
 
 import java.lang.reflect.Constructor;
@@ -107,8 +107,8 @@ public enum JdbcTypes {
     private final String niceName;
 
     JdbcTypes(String niceName, String driver, int defaultPort, boolean databaseRequired) {
-        this.niceName = Preconditions.checkNotNull(niceName);
-        this.driver = Preconditions.checkNotNull(driver);
+        this.niceName = Objects.requireNonNull(niceName);
+        this.driver = Objects.requireNonNull(driver);
         this.defaultPort = defaultPort;
         this.databaseRequired = databaseRequired;
     }

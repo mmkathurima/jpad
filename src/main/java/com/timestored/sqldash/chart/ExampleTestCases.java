@@ -1,6 +1,8 @@
 package com.timestored.sqldash.chart;
 
-import com.google.common.base.Preconditions;
+import org.apache.commons.lang3.Validate;
+
+import java.util.Objects;
 
 import java.sql.Date;
 import java.sql.ResultSet;
@@ -100,7 +102,7 @@ public class ExampleTestCases {
     }
 
     static Date[] getWeekDays(int year, int month, int day, int count) {
-        Preconditions.checkArgument((count >= 0));
+        Validate.isTrue(count >= 0);
         Calendar cal = Calendar.getInstance();
         Date[] r = new Date[count];
         int i = 0;

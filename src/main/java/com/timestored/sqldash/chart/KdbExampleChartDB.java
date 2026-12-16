@@ -1,6 +1,6 @@
 package com.timestored.sqldash.chart;
 
-import com.google.common.base.Preconditions;
+import java.util.Objects;
 import com.timestored.connections.JdbcTypes;
 import com.timestored.sqldash.exampledb.ExampleChartDB;
 import com.timestored.sqldash.exampledb.ExampleChartQuery;
@@ -50,8 +50,8 @@ public class KdbExampleChartDB
         private final ViewStrategy vs;
 
         ExampleWrapper(ExampleView exampleView, ViewStrategy viewStrategy) {
-            this.ev = Preconditions.checkNotNull(exampleView);
-            this.vs = Preconditions.checkNotNull(viewStrategy);
+            this.ev = Objects.requireNonNull(exampleView);
+            this.vs = Objects.requireNonNull(viewStrategy);
         }
 
         public String getName() {

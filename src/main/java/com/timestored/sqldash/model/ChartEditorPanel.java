@@ -1,6 +1,6 @@
 package com.timestored.sqldash.model;
 
-import com.google.common.base.Preconditions;
+import java.util.Objects;
 import com.timestored.connections.ConnectionManager;
 import com.timestored.sqldash.ChartControlPanel;
 import com.timestored.theme.Theme;
@@ -16,7 +16,7 @@ class ChartEditorPanel
     private final ConnectionManager connectionManager;
 
     public ChartEditorPanel(ConnectionManager connectionManager) {
-        this.connectionManager = Preconditions.checkNotNull(connectionManager);
+        this.connectionManager = Objects.requireNonNull(connectionManager);
         this.setLayout(new BorderLayout(4, 4));
     }
 

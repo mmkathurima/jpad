@@ -1,7 +1,7 @@
 package io.jpad;
 
-import com.google.common.base.Preconditions;
-import com.google.common.collect.Lists;
+import java.util.Objects;
+import java.util.ArrayList;
 import com.timestored.docs.Document;
 import com.timestored.misc.HtmlUtils;
 import com.timestored.theme.Theme;
@@ -34,10 +34,10 @@ class MyEditor {
     private final RSyntaxTextArea rTextArea;
     private final RTextScrollPane rTextScrollPane;
     private final ErrorStrip errorStrip;
-    private final List<GutterIconInfo> gutterIconsShown = Lists.newArrayList();
+    private final List<GutterIconInfo> gutterIconsShown = new ArrayList<>();
 
     private MyEditor(Document document) {
-        this.document = Preconditions.checkNotNull(document);
+        this.document = Objects.requireNonNull(document);
         this.rTextArea = new RSyntaxTextArea();
         this.rTextArea.setSyntaxEditingStyle("text/java");
         this.rTextArea.setCodeFoldingEnabled(true);

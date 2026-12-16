@@ -1,6 +1,6 @@
 package com.timestored.sqldash.chart;
 
-import com.google.common.base.Preconditions;
+import java.util.Objects;
 import org.jfree.chart.ChartPanel;
 import org.jfree.chart.JFreeChart;
 import org.jfree.chart.axis.CategoryAxis;
@@ -23,8 +23,8 @@ class CategoryDatasetUpdateableView
     private final DefaultCategoryDataset dataset;
 
     public CategoryDatasetUpdateableView(ChartTheme theme, JFreeChart chart) {
-        Preconditions.checkNotNull(chart);
-        Preconditions.checkNotNull(theme);
+        Objects.requireNonNull(chart);
+        Objects.requireNonNull(theme);
 
         this.dataset = new DefaultCategoryDataset();
         chart.getCategoryPlot().setDataset(this.dataset);

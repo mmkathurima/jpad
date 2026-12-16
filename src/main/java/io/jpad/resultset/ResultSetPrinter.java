@@ -1,6 +1,8 @@
 package io.jpad.resultset;
 
-import com.google.common.base.Preconditions;
+import org.apache.commons.lang3.Validate;
+
+import java.util.Objects;
 
 import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
@@ -18,13 +20,11 @@ public class ResultSetPrinter {
 
     public static String toString(ResultSet resultSet, int colDivider, int maxRows, int maxCols) {
 
-        Preconditions.checkArgument((maxRows > 0), "maxRows > 0");
+        Validate.isTrue(maxRows > 0, "maxRows > 0");
+        Validate.isTrue(maxCols > 0, "maxCols > 0");
+        Validate.isTrue(colDivider >= 0, "colDivider >= 0");
 
-        Preconditions.checkArgument((maxCols > 0), "maxCols > 0");
-
-        Preconditions.checkArgument((colDivider >= 0), "colDivider >= 0");
-
-        Preconditions.checkNotNull(resultSet);
+        Objects.requireNonNull(resultSet);
 
         StringBuilder[] sbs = new StringBuilder[maxRows];
 
@@ -38,7 +38,7 @@ public class ResultSetPrinter {
 
             int numberOfColumns = rsmd.getColumnCount();
 
-            Preconditions.checkArgument((colDivider <= numberOfColumns), "colDivider <= numberOfColumns");
+            Validate.isTrue(colDivider <= numberOfColumns, "colDivider <= numberOfColumns");
 
             resultSet.last();
 
@@ -150,7 +150,7 @@ public class ResultSetPrinter {
 
     private static String repeat(int n, char c) {
 
-        Preconditions.checkArgument((n >= 0));
+        Validate.isTrue(n >= 0);
 
         if (n == 0) {
 

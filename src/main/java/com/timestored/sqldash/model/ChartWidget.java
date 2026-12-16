@@ -1,7 +1,9 @@
 package com.timestored.sqldash.model;
 
-import com.google.common.base.MoreObjects;
-import com.google.common.collect.Lists;
+import org.apache.commons.lang3.builder.ToStringBuilder;
+
+import java.util.*;
+
 import com.timestored.sqldash.chart.*;
 import com.timestored.theme.Icon;
 import com.timestored.theme.Theme;
@@ -12,9 +14,6 @@ import javax.swing.JPanel;
 import java.awt.event.ActionEvent;
 import java.sql.ResultSet;
 import java.util.ArrayList;
-import java.util.Collection;
-import java.util.List;
-import java.util.Map;
 
 public class ChartWidget
         extends AbstractWidget {
@@ -102,7 +101,7 @@ public class ChartWidget
     }
 
     public String toString() {
-        return MoreObjects.toStringHelper(this).add("viewStrategy", this.viewStrategy).add("chartTheme", this.chartTheme).add("chartViewConfig", this.chartViewConfig).add("queryable", this.q).toString();
+        return new ToStringBuilder(this).append("viewStrategy", this.viewStrategy).append("chartTheme", this.chartTheme).append("chartViewConfig", this.chartViewConfig).append("queryable", this.q).toString();
     }
 
     private JdbcChartPanel generateChart() {
@@ -215,7 +214,7 @@ public class ChartWidget
                 }
             }
         };
-        return Lists.newArrayList(toggleTabView);
+        return Collections.singleton(toggleTabView);
     }
 }
 

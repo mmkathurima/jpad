@@ -1,7 +1,5 @@
 package io.jpad.scratch;
 
-import com.google.common.collect.ImmutableList;
-import com.google.common.collect.Lists;
 import io.jpad.display.ToStringer;
 import io.jpad.resultset.KeyedResultSet;
 import io.jpad.resultset.ResultSetPrinter;
@@ -12,7 +10,9 @@ import java.io.OutputStream;
 import java.io.PrintStream;
 import java.sql.ResultSet;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
+import java.util.Set;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.stream.Collectors;
@@ -99,7 +99,7 @@ public class Dumper {
             return o.toString();
         }
 
-        if (o instanceof java.util.Collection) {
+        if (o instanceof Collection) {
 
             KeyedResultSet krs = co.getResultSet();
 
@@ -126,7 +126,7 @@ public class Dumper {
 
     private static boolean isToStringPreferred(Object o) {
 
-        return (o instanceof List || o instanceof java.util.Set || o instanceof com.google.common.collect.Multiset);
+        return (o instanceof List || o instanceof Set);
     }
 
     private static void flushStandardOut() {
@@ -166,7 +166,7 @@ public class Dumper {
     }
 
     public static List<CapturedObject> GetDumps() {
-        return ImmutableList.copyOf(dumps);
+        return List.copyOf(dumps);
     }
 
     public static void Clear() {
@@ -185,9 +185,9 @@ public class Dumper {
 
         clear();
 
-        OutputStreamCombiner outCombiner = new OutputStreamCombiner(Lists.newArrayList(baos, System.out));
+        OutputStreamCombiner outCombiner = new OutputStreamCombiner(List.of(baos, System.out));
 
-        OutputStreamCombiner errCombiner = new OutputStreamCombiner(Lists.newArrayList(baos, System.err));
+        OutputStreamCombiner errCombiner = new OutputStreamCombiner(List.of(baos, System.err));
 
         PrintStream outPs = new PrintStream(outCombiner);
 

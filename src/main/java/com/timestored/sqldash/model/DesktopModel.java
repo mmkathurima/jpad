@@ -1,10 +1,9 @@
 package com.timestored.sqldash.model;
 
-import com.google.common.base.MoreObjects;
-import com.google.common.base.Objects;
-import com.google.common.base.Preconditions;
-import com.google.common.collect.Lists;
 import com.timestored.connections.ConnectionManager;
+import org.apache.commons.lang3.Validate;
+import org.apache.commons.lang3.builder.EqualsBuilder;
+import org.apache.commons.lang3.builder.ToStringBuilder;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -26,12 +25,12 @@ public class DesktopModel {
     private String title = "Untitled";
 
     DesktopModel(DesktopDTO desktopDTO, ConnectionManager connMan) {
-        Preconditions.checkNotNull(desktopDTO);
-        this.connMan = Preconditions.checkNotNull(connMan);
+        Objects.requireNonNull(desktopDTO);
+        this.connMan = Objects.requireNonNull(connMan);
         if (desktopDTO.title != null) {
             this.title = desktopDTO.title;
         }
-        Preconditions.checkArgument((desktopDTO.workspaces != null && desktopDTO.workspaces.size() > 0));
+        Validate.isTrue(desktopDTO.workspaces != null && !desktopDTO.workspaces.isEmpty());
         for (WorkspaceDTO w : desktopDTO.workspaces) {
             String wsTitle = (w.title == null) ? "Untitled Workspace" : w.title;
             WorkspaceModel ws = this.addWorkspace(wsTitle);
@@ -45,7 +44,7 @@ public class DesktopModel {
 
     public DesktopModel(ConnectionManager connMan) {
         this.selectedWorkspace = this.addWorkspace("Untitled");
-        this.connMan = Preconditions.checkNotNull(connMan);
+        this.connMan = Objects.requireNonNull(connMan);
     }
 
     public WorkspaceModel getSelectedWorkspace() {
@@ -109,7 +108,7 @@ public class DesktopModel {
     }
 
     public List<Widget> getApps() {
-        List<Widget> r = Lists.newArrayList();
+        List<Widget> r = new ArrayList<>();
         for (WorkspaceModel wsm : this.workspaces) {
             r.addAll(wsm.getApps());
         }
@@ -117,9 +116,9 @@ public class DesktopModel {
     }
 
     public void setSelectedApp(WorkspaceModel workspaceModel, Widget selectedApp) {
-        Preconditions.checkNotNull(workspaceModel);
-        Preconditions.checkArgument(this.workspaces.contains(workspaceModel));
-        Preconditions.checkArgument((selectedApp == null || workspaceModel.getApps().contains(selectedApp)));
+        Objects.requireNonNull(workspaceModel);
+        Validate.isTrue(this.workspaces.contains(workspaceModel));
+        Validate.isTrue(selectedApp == null || workspaceModel.getApps().contains(selectedApp));
         LOG.info("setSelectedApp: " + selectedApp);
 
         if (!workspaceModel.equals(this.selectedWorkspace)) {
@@ -175,17 +174,21 @@ public class DesktopModel {
     }
 
     public String toString() {
-        return MoreObjects.toStringHelper(this).add("title", this.title).add("selectedWorkspace", this.selectedWorkspace).add("workspaces", this.workspaces).toString();
+        return new ToStringBuilder(this).append("title", this.title).append("selectedWorkspace", this.selectedWorkspace).append("workspaces", this.workspaces).toString();
     }
 
     public int hashCode() {
-        return Objects.hashCode(this.argMap, this.listeners, this.workspaces, this.selectedWorkspace, this.title);
+        return Objects.hash(this.argMap, this.listeners, this.workspaces, this.selectedWorkspace, this.title);
     }
 
     public boolean equals(Object object) {
         if (object instanceof DesktopModel) {
             DesktopModel that = (DesktopModel) object;
-            return (Objects.equal(this.argMap, that.argMap) && Objects.equal(this.listeners, that.listeners) && Objects.equal(this.workspaces, that.workspaces) && Objects.equal(this.selectedWorkspace, that.selectedWorkspace) && Objects.equal(this.title, that.title));
+            return new EqualsBuilder().append(this.argMap, that.argMap)
+                    .append(this.listeners, that.listeners)
+                    .append(this.workspaces, that.workspaces).append(this.selectedWorkspace, that.selectedWorkspace)
+                    .append(this.title, that.title)
+                    .isEquals();
         }
 
         return false;

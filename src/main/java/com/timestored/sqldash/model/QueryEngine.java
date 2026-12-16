@@ -1,7 +1,6 @@
 package com.timestored.sqldash.model;
 
-import com.google.common.base.Preconditions;
-import com.google.common.collect.Maps;
+import java.util.Objects;
 import com.timestored.connections.ConnectionManager;
 import com.timestored.connections.ServerConfig;
 
@@ -19,7 +18,7 @@ public class QueryEngine {
     private final List<QueryEngineListener> listeners = new CopyOnWriteArrayList<>();
     private final int milliseconds = 50;
     private final ConcurrentLinkedQueue<Queryable> priorityQueue = new ConcurrentLinkedQueue<>();
-    private final Map<Queryable, ResultSet> queryablesResultCache = Maps.newConcurrentMap();
+    private final Map<Queryable, ResultSet> queryablesResultCache = new ConcurrentHashMap<>();
     private ScheduledExecutorService scheduler = Executors.newSingleThreadScheduledExecutor();
     private int counter;
     private ConnectionManager connMan;
@@ -129,7 +128,7 @@ public class QueryEngine {
     }
 
     public void setConnectionManager(ConnectionManager connMan) {
-        this.connMan = Preconditions.checkNotNull(connMan);
+        this.connMan = Objects.requireNonNull(connMan);
     }
 
     public void shutDown() {
@@ -139,12 +138,12 @@ public class QueryEngine {
     }
 
     public void setQueryables(Collection<Queryable> queryables) {
-        this.queryables = Preconditions.checkNotNull(queryables);
+        this.queryables = Objects.requireNonNull(queryables);
         this.queryablesResultCache.clear();
     }
 
     public void setQueryTranslator(QueryTranslator queryTranslator) {
-        this.queryTranslator = Preconditions.checkNotNull(queryTranslator);
+        this.queryTranslator = Objects.requireNonNull(queryTranslator);
     }
 
     public void addListener(QueryEngineListener listener) {

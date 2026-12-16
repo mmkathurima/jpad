@@ -1,7 +1,6 @@
 package com.timestored.misc;
 
-import com.google.common.base.Joiner;
-import com.google.common.base.Preconditions;
+import java.util.Objects;
 
 import java.io.*;
 import java.nio.charset.StandardCharsets;
@@ -57,7 +56,7 @@ public class CmdRunner {
 
     public static Process startProc(String[] commands, String[] envp, File dir) throws IOException {
         Process p = Runtime.getRuntime().exec(commands, envp, dir);
-        LOG.info("getRuntime().exec " + Joiner.on(' ').join(commands));
+        LOG.info("getRuntime().exec " + String.join(" ", commands));
         gobbleStreams(p);
         return p;
     }
@@ -96,7 +95,7 @@ public class CmdRunner {
 
         public StreamGobbler(InputStream is, PrintStream outputPS) {
             this.isr = new InputStreamReader(is);
-            this.ps = Preconditions.checkNotNull(outputPS);
+            this.ps = Objects.requireNonNull(outputPS);
         }
 
         public void run() {

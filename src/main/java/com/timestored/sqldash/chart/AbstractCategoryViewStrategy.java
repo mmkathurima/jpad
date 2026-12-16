@@ -1,8 +1,6 @@
 package com.timestored.sqldash.chart;
 
-import com.google.common.base.Joiner;
-import com.google.common.base.Preconditions;
-import com.google.common.collect.ImmutableList;
+import java.util.Objects;
 import com.timestored.connections.JdbcTypes;
 import com.timestored.theme.Icon;
 
@@ -23,23 +21,23 @@ abstract class AbstractCategoryViewStrategy
 
         ExampleView ev4 = new ExampleView("Multiple series with many categories on the X-axis", "Each column is a new series/colored bar. When there are a lot of categories, some labels are hidden.", ExampleTestCases.MONTHLY_COSTS_SALES_OVER_MANY_YEARS);
 
-        EXAMPLES = ImmutableList.of(ev1, ev2, ev3, ev4);
+        EXAMPLES = List.of(ev1, ev2, ev3, ev4);
     }
 
     private final String title;
     private final Icon icon;
 
     public AbstractCategoryViewStrategy(String title, Icon icon) {
-        this.title = Preconditions.checkNotNull(title);
-        this.icon = Preconditions.checkNotNull(icon);
+        this.title = Objects.requireNonNull(title);
+        this.icon = Objects.requireNonNull(icon);
     }
 
     public String getFormatExplainationHtml() {
-        return "<ol><li>" + Joiner.on("</li><li>").join(FORMATA) + "</li></ol>";
+        return "<ol><li>" + String.join("</li><li>", FORMATA) + "</li></ol>";
     }
 
     public String getFormatExplaination() {
-        return Joiner.on("\r\n").join(FORMATA);
+        return String.join("\r\n", FORMATA);
     }
 
     public List<ExampleView> getExamples() {

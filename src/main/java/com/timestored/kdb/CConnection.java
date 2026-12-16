@@ -3,7 +3,7 @@ package com.timestored.kdb;
 import com.timestored.connections.ServerConfig;
 import kx.C;
 
-import javax.activation.UnsupportedDataTypeException;
+import jakarta.activation.UnsupportedDataTypeException;
 import java.io.IOException;
 import java.util.logging.Logger;
 

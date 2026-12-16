@@ -1,7 +1,8 @@
 package com.timestored.misc;
 
-import com.google.common.base.Preconditions;
+import java.util.Objects;
 import com.timestored.theme.Theme;
+import org.apache.commons.lang3.Validate;
 
 import javax.swing.*;
 import java.awt.*;
@@ -25,11 +26,11 @@ public class ErrorReporter {
     private long lastErrTime;
 
     public ErrorReporter(String websiteUrl, String email, String emailTitle, int delayBetweenReports) {
-        Preconditions.checkNotNull(websiteUrl);
-        Preconditions.checkNotNull(email);
-        Preconditions.checkNotNull(emailTitle);
-        Preconditions.checkArgument(websiteUrl.contains("?"));
-        Preconditions.checkArgument((delayBetweenReports >= 0));
+        Objects.requireNonNull(websiteUrl);
+        Objects.requireNonNull(email);
+        Objects.requireNonNull(emailTitle);
+        Validate.isTrue(websiteUrl.contains("?"));
+        Validate.isTrue(delayBetweenReports >= 0);
 
         this.websiteUrl = websiteUrl;
         this.email = email;

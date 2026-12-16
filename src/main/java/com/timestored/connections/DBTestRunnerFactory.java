@@ -1,6 +1,6 @@
 package com.timestored.connections;
 
-import com.google.common.base.Preconditions;
+import java.util.Objects;
 import com.timestored.kdb.KdbTestHelper;
 
 import java.io.IOException;
@@ -8,7 +8,7 @@ import java.sql.SQLException;
 
 public class DBTestRunnerFactory {
     public static DBTestRunner getDbRunner(JdbcTypes jdbcType) {
-        Preconditions.checkNotNull(jdbcType);
+        Objects.requireNonNull(jdbcType);
 
         if (jdbcType.equals(JdbcTypes.H2))
             return H2DBTestRunner.getInstance();

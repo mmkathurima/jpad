@@ -1,6 +1,6 @@
 package io.jpad;
 
-import com.google.common.collect.Lists;
+import java.util.ArrayList;
 import com.timestored.swingxx.ScrollingTextArea;
 import com.timestored.theme.Theme;
 import io.jpad.model.JPadCode;
@@ -14,6 +14,7 @@ import java.awt.Color;
 import java.awt.Font;
 import java.awt.event.ActionEvent;
 import java.awt.event.MouseWheelListener;
+import java.util.Collections;
 import java.util.List;
 
 class ConsolePanel
@@ -49,7 +50,7 @@ class ConsolePanel
     }
 
     public List<Action> getActions() {
-        return Lists.newArrayList(this.clearAction);
+        return Collections.singletonList(this.clearAction);
     }
 
     public void setCodeFont(Font f) {

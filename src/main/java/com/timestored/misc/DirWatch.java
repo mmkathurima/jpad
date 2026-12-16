@@ -1,6 +1,5 @@
 package com.timestored.misc;
 
-import com.google.common.base.Preconditions;
 import org.apache.commons.io.monitor.FileAlterationListener;
 import org.apache.commons.io.monitor.FileAlterationMonitor;
 import org.apache.commons.io.monitor.FileAlterationObserver;
@@ -8,6 +7,7 @@ import org.apache.commons.io.monitor.FileAlterationObserver;
 import java.io.File;
 import java.io.FileFilter;
 import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -29,7 +29,7 @@ public class DirWatch {
     }
 
     public void setRoot(File root) throws Exception {
-        Preconditions.checkNotNull(root);
+        Objects.requireNonNull(root);
         this.stop();
 
         this.fao = new FileAlterationObserver(root, this.fileFilter);

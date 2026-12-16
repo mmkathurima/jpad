@@ -1,6 +1,6 @@
 package com.timestored.sqldash.exampledb;
 
-import com.google.common.base.Preconditions;
+import java.util.Objects;
 import com.timestored.sqldash.chart.ViewStrategy;
 
 class MyExampleChartQuery
@@ -11,9 +11,9 @@ class MyExampleChartQuery
     private final String description;
 
     public MyExampleChartQuery(String name, ViewStrategy vs, String sqlQuery, String description) {
-        this.vs = Preconditions.checkNotNull(vs);
-        this.sqlQuery = Preconditions.checkNotNull(sqlQuery);
-        this.name = Preconditions.checkNotNull(name);
+        this.vs = Objects.requireNonNull(vs);
+        this.sqlQuery = Objects.requireNonNull(sqlQuery);
+        this.name = Objects.requireNonNull(name);
         this.description = (description == null) ? "" : description;
     }
 

@@ -8,8 +8,10 @@ import bibliothek.gui.dock.action.DefaultDockActionSource;
 import bibliothek.gui.dock.action.actions.SimpleButtonAction;
 import bibliothek.gui.dock.station.split.DockableSplitDockTree;
 import bibliothek.gui.dock.station.split.SplitDockTree;
-import com.google.common.base.Preconditions;
-import com.google.common.collect.Lists;
+
+import java.util.Arrays;
+import java.util.Objects;
+import java.util.ArrayList;
 import com.timestored.docs.Document;
 import com.timestored.docs.DocumentActions;
 import com.timestored.docs.FileDropDocumentHandler;
@@ -73,8 +75,8 @@ public class JPadFrame
 
     public JPadFrame(OpenDocumentsModel openDocumentsModel, JEngine jEngine) {
         LOG.info("Starting JPadFrame Constructor");
-        this.openDocumentsModel = Preconditions.checkNotNull(openDocumentsModel);
-        this.jEngine = Preconditions.checkNotNull(jEngine);
+        this.openDocumentsModel = Objects.requireNonNull(openDocumentsModel);
+        this.jEngine = Objects.requireNonNull(jEngine);
         this.documentActions = new DocumentActions(openDocumentsModel, "jpad");
 
         Mac.configureIfMac(new JavaNotepadAppListener(), APP_ICON);
@@ -139,7 +141,7 @@ public class JPadFrame
         jEngine.registerResultRenderer(new JpadCodeResultRenderer());
 
         List<Class<ResultRenderer>> pluggedinRenderers = ClassFinder.findClasses(clsName -> clsName.endsWith("JPadPlugin"), ResultRenderer.class);
-        List<DefaultDockable> pluggedinDockables = Lists.newArrayListWithExpectedSize(pluggedinRenderers.size());
+        List<DefaultDockable> pluggedinDockables = new ArrayList<>(pluggedinRenderers.size());
         for (Class<ResultRenderer> cls : pluggedinRenderers) {
             try {
                 ResultRenderer rr = cls.newInstance();
@@ -187,7 +189,7 @@ public class JPadFrame
 
         SplitDockTree<Dockable>.Key docsGroup = this.putTree(tree, documentsDockable);
 
-        List<Dockable> outputGrp = Lists.newArrayList(new Dockable[]{htmlDockable, consoleDockable, chartResultDockable, javapDockable, generatedCodeDockable});
+        List<Dockable> outputGrp = Arrays.asList(htmlDockable, consoleDockable, chartResultDockable, javapDockable, generatedCodeDockable);
         outputGrp.addAll(pluggedinDockables);
         SplitDockTree<Dockable>.Key consoleGroup = this.putTree(tree, outputGrp.toArray(new Dockable[0]));
         SplitDockTree<Dockable>.Key editorTree = tree.vertical(docsGroup, consoleGroup, 0.75D);
@@ -300,7 +302,7 @@ public class JPadFrame
     }
 
     private SplitDockTree<Dockable>.Key putTree(DockableSplitDockTree tree, Dockable... dockables) {
-        List<Dockable> ds = Lists.newArrayList();
+        List<Dockable> ds = new ArrayList<>();
         for (Dockable d : dockables) {
             if (d != null) {
                 ds.add(d);

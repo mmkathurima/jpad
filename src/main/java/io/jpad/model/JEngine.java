@@ -13,6 +13,7 @@ import java.lang.reflect.Method;
 import java.net.MalformedURLException;
 import java.net.URL;
 import java.net.URLClassLoader;
+import java.nio.file.FileVisitOption;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
@@ -22,6 +23,7 @@ import java.util.concurrent.*;
 import java.util.function.Consumer;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import java.util.stream.Stream;
 
 public class JEngine {
     public static final String CLASS_NAME = "io.jpad.scratch.RunnContainer";
@@ -182,9 +184,8 @@ public class JEngine {
 
     public void runJPadsFromFolder(File dir) {
         if (dir.exists() && dir.isDirectory()) {
-            try {
-                Files.walk(dir.toPath(), new java.nio.file.FileVisitOption[0])
-                        .filter(fn -> fn.getFileName().toString().endsWith(".jpad"))
+            try (Stream<Path> pathStream = Files.walk(dir.toPath(), new FileVisitOption[0])) {
+                pathStream.filter(fn -> fn.getFileName().toString().endsWith(".jpad"))
                         .forEach(new Consumer<>() {
                             public void accept(Path pth) {
                                 try {

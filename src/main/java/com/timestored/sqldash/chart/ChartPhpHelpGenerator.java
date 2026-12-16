@@ -1,11 +1,13 @@
 package com.timestored.sqldash.chart;
 
-import com.google.common.base.Preconditions;
-import com.google.common.io.Files;
+import java.nio.file.Files;
+import java.util.Objects;
 import com.timestored.kdb.KdbTestHelper;
 import com.timestored.misc.HtmlUtils;
 import com.timestored.misc.IOUtils;
 import com.timestored.swingxx.SaveableFrame;
+import org.apache.commons.lang3.Validate;
+import org.junit.Assert;
 
 import java.awt.EventQueue;
 import java.io.File;
@@ -80,7 +82,7 @@ public class ChartPhpHelpGenerator {
     }
 
     public static void generate(File outdir) throws IOException, InterruptedException, InvocationTargetException, SQLException {
-        Preconditions.checkArgument(outdir.isDirectory());
+        Validate.isTrue(outdir.isDirectory());
         for (ChartTheme ct : ViewStrategyFactory.getThemes()) {
             String name = "chart-examples-" + HtmlUtils.clean(ct.getTitle()).toLowerCase();
             String title = "sqlDashboards Example Charts " + ct.getTitle() + " Theme";
@@ -122,7 +124,7 @@ public class ChartPhpHelpGenerator {
                 clearEventQueue();
                 if (!vs.equals(TAB_VS)) {
                     File tabFile = new File(outDir, getTabImgPath(TAB_VS, exampleView));
-                    Files.createParentDirs(tabFile);
+                    Files.createDirectories(tabFile.getParentFile().toPath());
                     SaveableFrame.saveComponentImage(jdbcChartPanel, 410, 320, tabFile, false);
                 }
 
@@ -133,7 +135,7 @@ public class ChartPhpHelpGenerator {
                     clearEventQueue();
 
                     File file = new File(outDir, getImgPath(vs, exampleView, chartTheme));
-                    Files.createParentDirs(file);
+                    Files.createDirectories(file.getParentFile().toPath());
                     LOG.info("Generating Image: " + file.getAbsolutePath());
                     SaveableFrame.saveComponentImage(jdbcChartPanel, 410, 320, file, false);
                 }

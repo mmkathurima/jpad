@@ -1,8 +1,5 @@
 package com.timestored.messages;
 
-import com.google.common.collect.Maps;
-import com.google.common.collect.Sets;
-
 import java.util.*;
 
 public class Msg {
@@ -31,7 +28,7 @@ public class Msg {
     }
 
     static Set<String> getSuperfluosResourceBundleEntries() {
-        Set<String> extraKeys = Sets.newHashSet();
+        Set<String> extraKeys = new HashSet<>();
         Enumeration<String> keys = rb.getKeys();
         while (keys.hasMoreElements()) {
             String k = keys.nextElement();
@@ -73,7 +70,7 @@ public class Msg {
         ROWS, TABLE, STOP, EXPORT, DATABASE, OPEN_IN_EXCEL, USERNAME, PASSWORD,
         SERVERS, NEXT_DOCUMENT, PREV_DOCUMENT, EXAMPLE_SCRIPTS, MY_SCRIPTS, CREATE_NEW_FOLDER, CREATE_NEW_FILE;
 
-        private static final Map<String, Key> lookup = Maps.newHashMap();
+        private static final Map<String, Key> lookup = new HashMap<>();
 
         static {
             for (Key k : values()) lookup.put(k.toString(), k);

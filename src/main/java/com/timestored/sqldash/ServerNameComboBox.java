@@ -1,6 +1,6 @@
 package com.timestored.sqldash;
 
-import com.google.common.base.Preconditions;
+import java.util.Objects;
 import com.timestored.connections.ConnectionManager;
 import com.timestored.connections.ServerConfig;
 import com.timestored.sqldash.model.Queryable;
@@ -19,7 +19,7 @@ public class ServerNameComboBox
     private boolean modelChanging;
 
     public ServerNameComboBox(ConnectionManager connMan, Queryable app) {
-        this.connMan = Preconditions.checkNotNull(connMan);
+        this.connMan = Objects.requireNonNull(connMan);
         this.app = app;
         this.addActionListener(this);
 

@@ -1,23 +1,16 @@
 package io.jpad.model;
 
-import com.google.common.collect.ArrayListMultimap;
-import com.google.common.collect.Lists;
-import com.google.common.collect.Sets;
-
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 public class JreClassGrabber {
 
-    private static final ArrayListMultimap<String, String> shortToFullNames = ArrayListMultimap.create();
+    private static final Map<String, List<String>> shortToFullNames = new LinkedHashMap<>();
     private static final Map<String, String> singles = new HashMap<>();
     private static final Map<String, String> guesses = new HashMap<>();
 
-    private static final Set<String> IGNORED_PACKAGES_PREFIXES = Sets.newHashSet("com.timestored", "org.jfree", "com.sun");
+    private static final Set<String> IGNORED_PACKAGES_PREFIXES = Set.of("com.timestored", "org.jfree", "com.sun");
 
-    private static final List<String> PREFERRED_PACKAGE_PREFIXES = Lists.newArrayList("lombok", "java.util", "java", "com.google");
+    private static final List<String> PREFERRED_PACKAGE_PREFIXES = List.of("lombok", "java.util", "java", "com.google");
     private static final JreClassGrabber INSTANCE = new JreClassGrabber();
 
     private JreClassGrabber() {
@@ -41,8 +34,10 @@ public class JreClassGrabber {
                     }
 
                     if (!ignore) {
-
-                        shortToFullNames.put(getShortName(c), c);
+                        String key = getShortName(c);
+                        if (!shortToFullNames.containsKey(key))
+                            shortToFullNames.put(key, new ArrayList<>(Collections.singleton(c)));
+                        else shortToFullNames.get(key).add(c);
                     }
                 }
 

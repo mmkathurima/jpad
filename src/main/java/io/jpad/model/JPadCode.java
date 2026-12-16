@@ -1,8 +1,5 @@
 package io.jpad.model;
 
-import com.google.common.base.Preconditions;
-import com.google.common.collect.Sets;
-
 import java.beans.ConstructorProperties;
 import java.lang.reflect.Modifier;
 import java.util.HashSet;
@@ -32,7 +29,7 @@ public class JPadCode {
     private final GenerateResult generateResult;
 
     private JPadCode(String rawCode) {
-        this.rawCode = Preconditions.checkNotNull(rawCode);
+        this.rawCode = Objects.requireNonNull(rawCode);
         int p = rawCode.indexOf("// JAVA");
         if (p == -1) {
             if (rawCode.startsWith("import ")) {
@@ -51,7 +48,7 @@ public class JPadCode {
         int offsetToMainCode = p;
         String mCode = jCode;
         this.gradleCode = rawCode.substring(0, p);
-        Set<String> userImports = Sets.newHashSet();
+        Set<String> userImports = new HashSet<>();
         String userImportString = "";
         if (jCode.contains("import ")) {
             int lastImportPos = jCode.lastIndexOf("import ");

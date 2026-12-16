@@ -1,8 +1,7 @@
 package com.timestored.sqldash.exampledb;
 
-import com.google.common.base.Preconditions;
-import com.google.common.collect.Lists;
-import com.google.common.collect.Maps;
+import java.util.Objects;
+import java.util.ArrayList;
 import com.timestored.connections.JdbcTypes;
 import com.timestored.sqldash.chart.*;
 import com.timestored.sqldash.stockdb.*;
@@ -24,21 +23,21 @@ public class StockDBAdapter
     private final JdbcTypes jdbcTypes;
 
     public StockDBAdapter(DBConfig dbConfig, String name, JdbcTypes jdbcTypes) {
-        this.dbConfig = Preconditions.checkNotNull(dbConfig);
-        this.name = Preconditions.checkNotNull(name);
-        this.jdbcTypes = Preconditions.checkNotNull(jdbcTypes);
+        this.dbConfig = Objects.requireNonNull(dbConfig);
+        this.name = Objects.requireNonNull(name);
+        this.jdbcTypes = Objects.requireNonNull(jdbcTypes);
     }
 
     public static Collection<ExampleChartDB> getStockExampleChartDBs() throws IOException {
         Set<String> syms = StockFetcher.packedTickers;
         stocks = StockFetcher.getStock(syms);
         lps = StockFetcher.getFakePrices(syms);
-        ohlcData = Maps.newHashMap();
+        ohlcData = new HashMap<>();
         for (String s : syms) {
             ohlcData.put(s, StockFetcher.getOHLC(s));
         }
 
-        List<ExampleChartDB> l = Lists.newArrayList();
+        List<ExampleChartDB> l = new ArrayList<>();
         for (DBConfig dbConfig : DemoFactory.getDBConfigs()) {
             for (JdbcTypes jdbcType : dbConfig.getSupportedJdbcTypes()) {
                 l.add(new StockDBAdapter(dbConfig, "Yahoo Finance", jdbcType));
@@ -60,7 +59,7 @@ public class StockDBAdapter
     }
 
     public List<String> getInitSQL(boolean withComments) {
-        List<String> l = Lists.newArrayList();
+        List<String> l = new ArrayList<>();
         this.comment(withComments, l, "Init SQL");
         l.addAll(this.dbConfig.getInitSql());
         this.comment(withComments, l, "Stocks");

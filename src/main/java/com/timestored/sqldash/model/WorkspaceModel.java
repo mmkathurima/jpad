@@ -1,8 +1,8 @@
 package com.timestored.sqldash.model;
 
-import com.google.common.base.MoreObjects;
-import com.google.common.base.Objects;
-import com.google.common.base.Preconditions;
+import org.apache.commons.lang3.builder.EqualsBuilder;
+import org.apache.commons.lang3.builder.ToStringBuilder;
+import java.util.Objects;
 
 import java.util.*;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -38,7 +38,7 @@ public class WorkspaceModel
     }
 
     void removeApp(Widget app) {
-        Preconditions.checkNotNull(app);
+        Objects.requireNonNull(app);
         LOG.info("removeApp: " + app);
         app.removeListener(this);
 
@@ -64,7 +64,7 @@ public class WorkspaceModel
 
     public void setTitle(String title) {
         LOG.info("setTitle: " + title);
-        Preconditions.checkNotNull(title);
+        Objects.requireNonNull(title);
         if (!title.equals(this.title)) {
             this.title = title;
             for (DesktopModelListener l : this.listeners) {
@@ -90,7 +90,7 @@ public class WorkspaceModel
     }
 
     public String toString() {
-        return MoreObjects.toStringHelper(this).add("title", this.title).add("selectedApp", this.selectedApp).add("apps", this.apps).add("hasJavaLayoutXml", (this.javaLayoutXml != null && this.javaLayoutXml.length() > 0)).toString();
+        return new ToStringBuilder(this).append("title", this.title).append("selectedApp", this.selectedApp).append("apps", this.apps).append("hasJavaLayoutXml", (this.javaLayoutXml != null && this.javaLayoutXml.length() > 0)).toString();
     }
 
     public void configChanged(Widget app) {
@@ -100,13 +100,13 @@ public class WorkspaceModel
     }
 
     public int hashCode() {
-        return Objects.hashCode(this.apps, this.selectedApp, this.title, this.javaLayoutXml);
+        return Objects.hash(this.apps, this.selectedApp, this.title, this.javaLayoutXml);
     }
 
     public boolean equals(Object object) {
         if (object instanceof WorkspaceModel) {
             WorkspaceModel that = (WorkspaceModel) object;
-            return (Objects.equal(this.apps, that.apps) && Objects.equal(this.selectedApp, that.selectedApp) && Objects.equal(this.javaLayoutXml, that.javaLayoutXml) && Objects.equal(this.title, that.title));
+            return new EqualsBuilder().append(this.apps, that.apps).append(this.selectedApp, that.selectedApp).append(this.javaLayoutXml, that.javaLayoutXml).append(this.title, that.title).isEquals();
         }
 
         return false;

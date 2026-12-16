@@ -1,6 +1,6 @@
 package com.timestored.sqldash.chart;
 
-import com.google.common.base.Preconditions;
+import java.util.Objects;
 
 import javax.swing.JPanel;
 import java.awt.BorderLayout;
@@ -14,7 +14,7 @@ class HardRefreshUpdateableView
     private final JPanel panel = new JPanel(new BorderLayout());
 
     public HardRefreshUpdateableView(ViewGetter viewGetter) {
-        this.viewGetter = Preconditions.checkNotNull(viewGetter);
+        this.viewGetter = Objects.requireNonNull(viewGetter);
     }
 
     public void update(ResultSet resultSet, ChartResultSet chartResultSet) throws ChartFormatException {

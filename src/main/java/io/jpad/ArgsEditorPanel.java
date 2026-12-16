@@ -1,6 +1,5 @@
 package io.jpad;
 
-import com.google.common.base.Joiner;
 import com.timestored.misc.CmdRunner;
 import io.jpad.model.RunConfig;
 import org.jetbrains.annotations.NotNull;
@@ -42,7 +41,7 @@ class ArgsEditorPanel
     private void refresh() {
         EventQueue.invokeLater(new Runnable() {
             public void run() {
-                String txt = Joiner.on(" ").join(ArgsEditorPanel.this.runConfig.getArgs());
+                String txt = String.join(" ", ArgsEditorPanel.this.runConfig.getArgs());
                 ArgsEditorPanel.this.textField.setText(txt);
             }
         });
